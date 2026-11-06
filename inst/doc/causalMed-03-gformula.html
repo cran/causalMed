@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Estimating Total Effects with the Parametric G-formula</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Estimating Total Effects with the
+Parametric G-formula</h1>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#introduction" id="toc-introduction">Introduction</a></li>
+<li><a href="#example-1-binary-end-of-follow-up-outcome" id="toc-example-1-binary-end-of-follow-up-outcome">Example 1: binary
+end-of-follow-up outcome</a></li>
+<li><a href="#example-2-survival-time-to-event-outcome" id="toc-example-2-survival-time-to-event-outcome">Example 2: survival
+(time-to-event) outcome</a></li>
+<li><a href="#dynamic-threshold-interventions" id="toc-dynamic-threshold-interventions">Dynamic (threshold)
+interventions</a></li>
+<li><a href="#custom-covariate-distributions" id="toc-custom-covariate-distributions">Custom covariate
+distributions</a></li>
+<li><a href="#a-published-example-preventing-gvhd-keil-et-al.-2014" id="toc-a-published-example-preventing-gvhd-keil-et-al.-2014">A
+published example: preventing GvHD (Keil et al. 2014)</a></li>
+<li><a href="#bootstrap-confidence-intervals" id="toc-bootstrap-confidence-intervals">Bootstrap Confidence
+Intervals</a></li>
+<li><a href="#working-with-results" id="toc-working-with-results">Working with Results</a>
+<ul>
+<li><a href="#extracting-fitted-models" id="toc-extracting-fitted-models">Extracting fitted models</a></li>
+<li><a href="#retrieving-the-simulated-data" id="toc-retrieving-the-simulated-data">Retrieving the simulated
+data</a></li>
+</ul></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul>
+</div>
+
+<!-- This vignette is PRECOMPUTED. Do not edit the shipped .Rmd by hand; edit
+     causalMed-03-gformula.Rmd.orig and re-run vignettes/precompute.R. The
+     GvHD and bootstrap examples run for real there (minutes) so their output
+     is captured, not copy-pasted, yet the shipped vignette builds instantly on
+     CRAN/CI. -->
+<div id="introduction" class="section level2">
+<h2>Introduction</h2>
+<p><code>gformula()</code> estimates the mean outcome, or risk, had
+everyone followed a given exposure strategy, and so the <strong>total
+effect</strong> of one strategy against another, with the parametric
+g-formula (Westreich et al. 2012; McGrath et al. 2020): it fits a model
+for every time-varying variable, then simulates each subject forward in
+time under each intervention.</p>
+<p>This vignette covers binary and survival outcomes, dynamic
+interventions, custom covariate distributions, a published replication
+(the GvHD analysis of Keil et al. 2014), bootstrap intervals, and
+working with the results. Data format, <code>spec_model()</code> and the
+<code>recodes()</code> hooks are introduced in
+<code>vignette(&quot;causalMed-01-overview&quot;)</code>; direct and indirect
+effects are in <code>vignette(&quot;causalMed-02-mediation&quot;)</code>.</p>
+<pre class="r"><code>library(causalMed)
+library(data.table)</code></pre>
+<hr />
+</div>
+<div id="example-1-binary-end-of-follow-up-outcome" class="section level2">
+<h2>Example 1: binary end-of-follow-up outcome</h2>
+<p><code>nonsurvivaldata</code> follows 3,000 subjects over five time
+points. Within each period the exposure comes first and the confounders
+respond to it (<code>?nonsurvivaldata</code>), so the exposure model is
+listed first and the confounder models include the current
+<code>A</code>. The list order should always match the assumed
+data-generating process.</p>
+<pre class="r"><code>data(&quot;nonsurvivaldata&quot;)
+
+# Lag bookkeeping (see the overview vignette for the recode hooks)
+init_rc &lt;- recodes(lag1_A = 0, lag1_L1 = 0, lag1_L2 = 0)
+in_rc   &lt;- recodes(lag1_A = A, lag1_L1 = L1, lag1_L2 = L2)
+
+# ── 1. Models in temporal order: A → L1 → L2 → Y ──────────────────────────
+m_A  &lt;- spec_model(A     ~ V + lag1_A + lag1_L1 + lag1_L2 + time,
+                   var_type = &quot;binary&quot;,  mod_type = &quot;exposure&quot;)
+m_L1 &lt;- spec_model(L1    ~ V + A + lag1_L1 + time,
+                   var_type = &quot;normal&quot;,  mod_type = &quot;covariate&quot;)
+m_L2 &lt;- spec_model(L2    ~ V + A + lag1_L2 + time,
+                   var_type = &quot;binary&quot;,  mod_type = &quot;covariate&quot;)
+m_Y  &lt;- spec_model(Y_bin ~ V + A + L1 + L2,
+                   var_type = &quot;binary&quot;,  mod_type = &quot;outcome&quot;)
+
+models_bin &lt;- list(m_A, m_L1, m_L2, m_Y)
+
+# ── 2. Intervention strategies ─────────────────────────────────────────────
+# NULL  = natural course (draw exposure from its fitted model)
+# 1 / 0 = always treat / never treat
+ints &lt;- list(natural = NULL, always_treat = 1, never_treat = 0)
+
+# ── 3. Run the g-formula ───────────────────────────────────────────────────
+fit_bin &lt;- gformula(
+  data        = nonsurvivaldata,
+  id_var      = &quot;id&quot;,
+  time_var    = &quot;time&quot;,
+  base_vars   = &quot;V&quot;,
+  exposure    = &quot;A&quot;,
+  models      = models_bin,
+  intervention = ints,
+  ref_int     = &quot;natural&quot;,
+  init_recode = init_rc,
+  in_recode   = in_rc,
+  mc_sample   = 10000,
+  R           = 1,        # set R &gt; 1 for bootstrap CIs (see below)
+  quiet       = TRUE,
+  seed        = 2025
+)</code></pre>
+<pre class="r"><code># Risk (mean outcome) under each strategy
+fit_bin$effect_size
+#&gt;    Intervention       Est
+#&gt;          &lt;fctr&gt;     &lt;num&gt;
+#&gt; 1:      natural 0.2349247
+#&gt; 2: always_treat 0.2522388
+#&gt; 3:  never_treat 0.1066566
+
+# Contrasts vs the reference (natural course)
+fit_bin$estimate
+#&gt;              Intervention  Risk_type    Estimate
+#&gt;                    &lt;char&gt;     &lt;char&gt;       &lt;num&gt;
+#&gt; 1: always_treat - natural Difference  0.01731407
+#&gt; 2: always_treat / natural      Ratio  1.07370051
+#&gt; 3:  never_treat - natural Difference -0.12826810
+#&gt; 4:  never_treat / natural      Ratio  0.45400334</code></pre>
+<p><code>effect_size</code> gives the mean outcome under each
+intervention; <code>estimate</code> gives the risk difference and risk
+ratio against the reference.</p>
+<hr />
+</div>
+<div id="example-2-survival-time-to-event-outcome" class="section level2">
+<h2>Example 2: survival (time-to-event) outcome</h2>
+<p>For a survival outcome, a <code>mod_type = &quot;survival&quot;</code> model
+gives the discrete-time hazard, which is accumulated into the cumulative
+incidence <span class="math inline">\(1 - \prod_t (1 - h_t)\)</span>:
+the reported quantities are risks of the event by the end of follow-up.
+The data need one row per subject per period <strong>at risk</strong>,
+with no rows after the event (<code>?survivaldata</code>).</p>
+<pre class="r"><code>data(&quot;survivaldata&quot;)
+
+m_A2 &lt;- spec_model(A ~ V + lag1_A + lag1_L + time,
+                   var_type = &quot;binary&quot;, mod_type = &quot;exposure&quot;)
+m_L  &lt;- spec_model(L ~ V + A + lag1_L + time,
+                   var_type = &quot;normal&quot;, mod_type = &quot;covariate&quot;)
+m_Y2 &lt;- spec_model(Y ~ V + A + L + time,
+                   var_type = &quot;binary&quot;, mod_type = &quot;survival&quot;)  # &lt;-- survival
+
+models_surv &lt;- list(m_A2, m_L, m_Y2)
+
+fit_surv &lt;- gformula(
+  data        = survivaldata,
+  id_var      = &quot;id&quot;,
+  base_vars   = &quot;V&quot;,
+  exposure    = &quot;A&quot;,
+  time_var    = &quot;time&quot;,
+  models      = models_surv,
+  intervention = list(natural = NULL, never = 0, always = 1),
+  ref_int     = &quot;natural&quot;,
+  init_recode = recodes(lag1_L = 0, lag1_A = 0),
+  in_recode   = recodes(lag1_L = L, lag1_A = A),
+  mc_sample   = 10000,
+  R           = 1,
+  quiet       = TRUE,
+  seed        = 2025
+)
+
+fit_surv$effect_size   # Cumulative incidence by strategy
+#&gt;    Intervention       Est
+#&gt;          &lt;fctr&gt;     &lt;num&gt;
+#&gt; 1:      natural 0.6453720
+#&gt; 2:        never 0.4012772
+#&gt; 3:       always 0.7868445
+fit_surv$estimate      # Risk contrasts
+#&gt;        Intervention  Risk_type   Estimate
+#&gt;              &lt;char&gt;     &lt;char&gt;      &lt;num&gt;
+#&gt; 1:  never - natural Difference -0.2440949
+#&gt; 2:  never / natural      Ratio  0.6217765
+#&gt; 3: always - natural Difference  0.1414724
+#&gt; 4: always / natural      Ratio  1.2192106</code></pre>
+<hr />
+</div>
+<div id="dynamic-threshold-interventions" class="section level2">
+<h2>Dynamic (threshold) interventions</h2>
+<p>A <strong>dynamic intervention</strong> sets the exposure by a rule
+applied to each subject’s simulated values, written with
+<code>dyn_int()</code> and evaluated in the simulated data at every time
+step.</p>
+<p>The rule runs at the exposure model’s position in the list. Variables
+listed <em>earlier</em> (and the exposure’s own natural-course draw)
+hold current-period values; variables listed <em>later</em>, here
+<code>L1</code>, still hold the previous period’s values. A rule for an
+exposure decided at the start of each period therefore uses the previous
+period’s covariates:</p>
+<pre class="r"><code>fit_dyn &lt;- gformula(
+  data        = nonsurvivaldata,
+  id_var      = &quot;id&quot;,
+  time_var    = &quot;time&quot;,
+  base_vars   = &quot;V&quot;,
+  exposure    = &quot;A&quot;,
+  models      = models_bin,
+  intervention = list(
+    natural = NULL,
+    treat_if_prev_L1_pos = dyn_int(as.numeric(lag1_L1 &gt; 0))
+  ),
+  ref_int     = &quot;natural&quot;,
+  init_recode = init_rc,
+  in_recode   = in_rc,
+  mc_sample   = 10000,
+  R           = 1,
+  quiet       = TRUE,
+  seed        = 2025
+)
+
+fit_dyn$effect_size
+#&gt;            Intervention       Est
+#&gt;                  &lt;fctr&gt;     &lt;num&gt;
+#&gt; 1:              natural 0.2349247
+#&gt; 2: treat_if_prev_L1_pos 0.2223531
+fit_dyn$estimate
+#&gt;                      Intervention  Risk_type    Estimate
+#&gt;                            &lt;char&gt;     &lt;char&gt;       &lt;num&gt;
+#&gt; 1: treat_if_prev_L1_pos - natural Difference -0.01257164
+#&gt; 2: treat_if_prev_L1_pos / natural      Ratio  0.94648651</code></pre>
+<p>Any expression over the columns in scope is allowed, e.g.
+<code>dyn_int(as.numeric(A &gt; 0 &amp; lag1_L1 &gt; median(lag1_L1)))</code>,
+where <code>A</code> is the natural-course draw that the rule
+overrides.</p>
+<hr />
+</div>
+<div id="custom-covariate-distributions" class="section level2">
+<h2>Custom covariate distributions</h2>
+<p><code>var_type = &quot;custom&quot;</code> covers distributions without a
+built-in type, such as a zero-inflated normal (a point mass at zero,
+Gaussian otherwise), here as a two-part model. <code>custom_fit</code>
+may return any object that <code>custom_sim</code> knows how to use,
+here a list of two fits:</p>
+<pre class="r"><code># Part 1: is the value positive?  Part 2: its level, among the positives.
+zin_fit &lt;- function(formula, data, ...) {
+  y &lt;- model.response(model.frame(formula, data = data))
+  fit_any &lt;- glm(update(formula, I(. &gt; 0) ~ .), family = binomial(), data = data)
+  fit_pos &lt;- lm(formula, data = data[y &gt; 0, ])
+  list(any = fit_any, pos = fit_pos)
+}
+
+zin_sim &lt;- function(model, newdt, ...) {
+  p_any  &lt;- predict(model$any, newdata = newdt, type = &quot;response&quot;)
+  m_pos  &lt;- predict(model$pos, newdata = newdt)
+  is_pos &lt;- rbinom(nrow(newdt), 1, p_any)
+  pos    &lt;- pmax(rnorm(nrow(newdt), m_pos, sigma(model$pos)), 0)
+  is_pos * pos
+}
+
+m_zin &lt;- spec_model(
+  X ~ A + L + time,
+  var_type   = &quot;custom&quot;,
+  mod_type   = &quot;covariate&quot;,
+  custom_fit = zin_fit,
+  custom_sim = zin_sim,
+  truncate   = FALSE   # zin_sim controls its own range
+)</code></pre>
+<p><code>custom_fit(formula, data, ...)</code> is called once, when the
+models are fitted; <code>custom_sim(model, newdata)</code> is called at
+every time step and returns one value per row. <code>custom_fit</code>
+must be defined at the top level (or be a namespace-qualified function)
+so that it can be found when the models are fitted. Choosing and
+checking the distribution is the analyst’s responsibility.</p>
+<hr />
+</div>
+<div id="a-published-example-preventing-gvhd-keil-et-al.-2014" class="section level2">
+<h2>A published example: preventing GvHD (Keil et al. 2014)</h2>
+<p>The package ships <code>gvhd</code>, the person-day bone marrow
+transplant data of the parametric g-formula illustration of Keil et
+al. (2014). The code below reproduces that analysis: the risk of death
+by day 1825 had graft-versus-host disease (GvHD) <strong>never</strong>
+occurred, against the natural course. It combines several features:</p>
+<ul>
+<li><strong>five models</strong>: relapse → platelet recovery → GvHD
+(exposure) → censoring → death (hazard). Here the covariates are
+measured before the day’s exposure, so they come first, as in the
+paper;</li>
+<li><strong>absorbing states</strong>: each state is modelled only among
+those not yet in it (<code>subset =</code>), and <code>out_recode</code>
+keeps it at 1 afterwards;</li>
+<li>a <strong>censoring model</strong>;</li>
+<li><strong>restricted cubic splines</strong> of age and day, and day
+counters, built with the three recode hooks;</li>
+<li>daily data: 137 subjects over 1,825 days.</li>
+</ul>
+<p>The models follow Appendix 2 of the paper (<code>?gvhd</code>). First
+the time-fixed transforms: restricted cubic splines of age (knots 17,
+25.4, 30, 41.4) and of day (knots 83.6, 401.4, 947, 1862.2), and their
+squares:</p>
+<pre class="r"><code>data(&quot;gvhd&quot;)
+
+gvhd &lt;- within(gvhd, {
+  agesq    &lt;- age^2
+  agecurs1 &lt;- (age &gt; 17.0) * (age - 17.0)^3 -
+              ((age &gt; 30.0) * (age - 30.0)^3) * (41.4 - 17.0) / (41.4 - 30.0)
+  agecurs2 &lt;- (age &gt; 25.4) * (age - 25.4)^3 -
+              ((age &gt; 41.4) * (age - 41.4)^3) * (41.4 - 25.4) / (41.4 - 30.0)
+  daysq    &lt;- day^2
+  daycurs1 &lt;- (day &gt; 83.6)   * ((day - 83.6)   / 83.6)^3 +
+              (day &gt; 1862.2) * ((day - 1862.2) / 83.6)^3 * (947.0 - 83.6) -
+              (day &gt; 947.0)  * ((day - 947.0)  / 83.6)^3 * (1862.2 - 83.6) / (1862.2 - 947.0)
+  daycurs2 &lt;- (day &gt; 401.4)  * ((day - 401.4)  / 83.6)^3 +
+              (day &gt; 1862.2) * ((day - 1862.2) / 83.6)^3 * (947.0 - 401.4) -
+              (day &gt; 947.0)  * ((day - 947.0)  / 83.6)^3 * (1862.2 - 401.4) / (1862.2 - 947.0)
+})</code></pre>
+<p>The five models. Each state’s model applies only among those not yet
+in it (<code>subset = ...m1 == 0</code>), and the death hazard interacts
+the day spline with <code>gvhd</code>:</p>
+<pre class="r"><code>models_gvhd &lt;- list(
+  spec_model(relapse ~ all + cmv + male + age + gvhdm1 + daysgvhd + platnormm1 +
+               daysnoplatnorm + agecurs1 + agecurs2 + day + daysq + wait,
+             var_type = &quot;binary&quot;, mod_type = &quot;covariate&quot;, subset = relapsem1 == 0),
+  spec_model(platnorm ~ all + cmv + male + age + agecurs1 + agecurs2 + gvhdm1 +
+               daysgvhd + daysnorelapse + wait,
+             var_type = &quot;binary&quot;, mod_type = &quot;covariate&quot;, subset = platnormm1 == 0),
+  spec_model(gvhd ~ all + cmv + male + age + platnormm1 + daysnoplatnorm +
+               relapsem1 + daysnorelapse + agecurs1 + agecurs2 + day + daysq + wait,
+             var_type = &quot;binary&quot;, mod_type = &quot;exposure&quot;, subset = gvhdm1 == 0),
+  spec_model(censlost ~ all + cmv + male + age + daysgvhd + daysnoplatnorm +
+               daysnorelapse + agesq + day + daycurs1 + daycurs2 + wait,
+             var_type = &quot;binary&quot;, mod_type = &quot;censor&quot;),
+  spec_model(d ~ all + cmv + male + age + gvhd + platnorm + daysnoplatnorm +
+               relapse + daysnorelapse + agesq + wait +
+               day * gvhd + daycurs1 * gvhd + daycurs2 * gvhd,
+             var_type = &quot;binary&quot;, mod_type = &quot;survival&quot;)
+)</code></pre>
+<p>The recode hooks: <code>init_recode</code> sets day 1 (states and
+counters at 0, functions of day computed), <code>in_recode</code>
+updates the functions of day and the one-day lags at the start of each
+later day, and <code>out_recode</code> advances the counters and carries
+the absorbing states forward at the end of each day:</p>
+<pre class="r"><code>init_recode &lt;- recodes(
+  daysq    = day^2,
+  daycurs1 = (day &gt; 83.6)   * ((day - 83.6)   / 83.6)^3 +
+             (day &gt; 1862.2) * ((day - 1862.2) / 83.6)^3 * (947.0 - 83.6) -
+             (day &gt; 947.0)  * ((day - 947.0)  / 83.6)^3 * (1862.2 - 83.6) / (1862.2 - 947.0),
+  daycurs2 = (day &gt; 401.4)  * ((day - 401.4)  / 83.6)^3 +
+             (day &gt; 1862.2) * ((day - 1862.2) / 83.6)^3 * (947.0 - 401.4) -
+             (day &gt; 947.0)  * ((day - 947.0)  / 83.6)^3 * (1862.2 - 401.4) / (1862.2 - 947.0),
+  relapse = 0, gvhd = 0, platnorm = 0, gvhdm1 = 0, relapsem1 = 0, platnormm1 = 0,
+  daysnorelapse = 0, daysnoplatnorm = 0, daysnogvhd = 0,
+  daysrelapse = 0, daysplatnorm = 0, daysgvhd = 0)
+
+in_recode &lt;- recodes(
+  daysq    = day^2,
+  daycurs1 = (day &gt; 83.6)   * ((day - 83.6)   / 83.6)^3 +
+             (day &gt; 1862.2) * ((day - 1862.2) / 83.6)^3 * (947.0 - 83.6) -
+             (day &gt; 947.0)  * ((day - 947.0)  / 83.6)^3 * (1862.2 - 83.6) / (1862.2 - 947.0),
+  daycurs2 = (day &gt; 401.4)  * ((day - 401.4)  / 83.6)^3 +
+             (day &gt; 1862.2) * ((day - 1862.2) / 83.6)^3 * (947.0 - 401.4) -
+             (day &gt; 947.0)  * ((day - 947.0)  / 83.6)^3 * (1862.2 - 401.4) / (1862.2 - 947.0),
+  platnormm1 = platnorm, relapsem1 = relapse, gvhdm1 = gvhd)
+
+out_recode &lt;- recodes(
+  daysnorelapse  = ifelse(relapse == 0,  daysnorelapse + 1,  daysnorelapse),
+  daysrelapse    = ifelse(relapse == 1,  daysrelapse + 1,    daysrelapse),
+  daysnoplatnorm = ifelse(platnorm == 0, daysnoplatnorm + 1, daysnoplatnorm),
+  daysplatnorm   = ifelse(platnorm == 1, daysplatnorm + 1,   daysplatnorm),
+  daysnogvhd     = ifelse(gvhd == 0,     daysnogvhd + 1,     daysnogvhd),
+  daysgvhd       = ifelse(gvhd == 1,     daysgvhd + 1,       daysgvhd),
+  # absorbing carry-forward: once a state was 1 yesterday, keep it at 1
+  platnorm = ifelse(platnormm1 == 1, 1, platnorm),
+  relapse  = ifelse(relapsem1 == 1,  1, relapse),
+  gvhd     = ifelse(gvhdm1 == 1,     1, gvhd))</code></pre>
+<pre class="r"><code>fit_gvhd &lt;- gformula(gvhd,
+  id_var    = &quot;id&quot;, time_var = &quot;day&quot;, exposure = &quot;gvhd&quot;,
+  base_vars = c(&quot;age&quot;, &quot;agesq&quot;, &quot;agecurs1&quot;, &quot;agecurs2&quot;, &quot;male&quot;, &quot;cmv&quot;, &quot;all&quot;, &quot;wait&quot;),
+  models    = models_gvhd,
+  intervention = list(never = 0),     # a natural-course reference is added automatically
+  init_recode = init_recode, in_recode = in_recode, out_recode = out_recode,
+  mc_sample = 20000, R = 1, quiet = TRUE, seed = 20260703)
+
+fit_gvhd$effect_size
+#&gt;    Intervention       Est
+#&gt;          &lt;fctr&gt;     &lt;num&gt;
+#&gt; 1:      natural 0.6093279
+#&gt; 2:        never 0.5881213
+fit_gvhd$estimate
+#&gt;       Intervention  Risk_type    Estimate
+#&gt;             &lt;char&gt;     &lt;char&gt;       &lt;num&gt;
+#&gt; 1: never - natural Difference -0.02120662
+#&gt; 2: never / natural      Ratio  0.96519671</code></pre>
+<p>These are the simulated 5-year risks of death under the natural
+course and under “never GvHD”, and their contrast, following the
+specification of Keil et al. (2014); see that paper for the
+interpretation and the assumptions. With 1,825 daily time steps the
+simulation takes a few minutes, and bootstrap intervals
+(<code>R &gt; 1</code>) take much longer.</p>
+<hr />
+</div>
+<div id="bootstrap-confidence-intervals" class="section level2">
+<h2>Bootstrap Confidence Intervals</h2>
+<p>Set <code>R &gt; 1</code> for percentile and normal-approximation
+confidence intervals. The bootstrap resamples whole subjects, keeping
+each subject’s time points together.</p>
+<pre class="r"><code>fit_boot &lt;- gformula(
+  data        = nonsurvivaldata,
+  id_var      = &quot;id&quot;,
+  time_var    = &quot;time&quot;,
+  base_vars   = &quot;V&quot;,
+  exposure    = &quot;A&quot;,
+  models      = models_bin,
+  intervention = list(natural = NULL, always = 1),
+  ref_int     = &quot;natural&quot;,
+  init_recode = init_rc,
+  in_recode   = in_rc,
+  mc_sample   = 10000,
+  R           = 200,       # 200 bootstrap replicates
+  quiet       = TRUE,
+  seed        = 2025
+)
+
+# effect_size now includes Sd, perct_lcl/ucl, norm_lcl/ucl
+fit_boot$effect_size
+#&gt;    Intervention       Est          Sd perct_lcl perct_ucl  norm_lcl  norm_ucl
+#&gt;          &lt;fctr&gt;     &lt;num&gt;       &lt;num&gt;     &lt;num&gt;     &lt;num&gt;     &lt;num&gt;     &lt;num&gt;
+#&gt; 1:      natural 0.2349247 0.007879589 0.2182889 0.2468377 0.2194810 0.2503684
+#&gt; 2:       always 0.2522388 0.008566108 0.2358453 0.2669507 0.2354495 0.2690280
+fit_boot$estimate
+#&gt;        Intervention  Risk_type   Estimate          Sd  perct_lcl perct_ucl
+#&gt;              &lt;char&gt;     &lt;char&gt;      &lt;num&gt;       &lt;num&gt;      &lt;num&gt;     &lt;num&gt;
+#&gt; 1: always - natural Difference 0.01731407 0.002329456 0.01294381 0.0224198
+#&gt; 2: always / natural      Ratio 1.07370051 0.009868665 1.05635827 1.0949960
+#&gt;      norm_lcl   norm_ucl
+#&gt;         &lt;num&gt;      &lt;num&gt;
+#&gt; 1: 0.01274842 0.02187972
+#&gt; 2: 1.05435829 1.09304274
+
+# the individual per-replicate draws are retained in boot_estimates
+# ($interventions and $contrasts), for custom intervals or diagnostics
+head(fit_boot$boot_estimates$interventions)
+#&gt;    replicate Intervention       Est
+#&gt;        &lt;int&gt;       &lt;fctr&gt;     &lt;num&gt;
+#&gt; 1:         1      natural 0.2373405
+#&gt; 2:         1       always 0.2543564
+#&gt; 3:         2      natural 0.2299337
+#&gt; 4:         2       always 0.2511462
+#&gt; 5:         3      natural 0.2310667
+#&gt; 6:         3       always 0.2498870</code></pre>
+<p>To run the replicates in parallel, set a plan first, e.g.
+<code>future::plan(future::multisession)</code>.</p>
+<hr />
+</div>
+<div id="working-with-results" class="section level2">
+<h2>Working with Results</h2>
+<div id="extracting-fitted-models" class="section level3">
+<h3>Extracting fitted models</h3>
+<p><code>return_fitted = TRUE</code> returns the full fitted model
+objects:</p>
+<pre class="r"><code>fit_full &lt;- gformula(
+  data        = nonsurvivaldata,
+  id_var      = &quot;id&quot;,
+  time_var    = &quot;time&quot;,
+  base_vars   = &quot;V&quot;,
+  exposure    = &quot;A&quot;,
+  models      = models_bin,
+  intervention = list(natural = NULL, always = 1),
+  init_recode = init_rc,
+  in_recode   = in_rc,
+  mc_sample   = 5000,
+  R           = 1,
+  return_fitted = TRUE,
+  quiet       = TRUE,
+  seed        = 2025
+)
+
+# Names correspond to the response variable of each model
+names(fit_full$fitted_models)
+#&gt; [1] &quot;A&quot;     &quot;L1&quot;    &quot;L2&quot;    &quot;Y_bin&quot;
+
+# Access a specific model&#39;s coefficients
+coef(fit_full$fitted_models$A)
+#&gt; (Intercept)           V      lag1_A     lag1_L1     lag1_L2        time 
+#&gt;  1.29379895  0.53935295  0.17102958  0.20813430  0.25822156  0.01266473</code></pre>
+</div>
+<div id="retrieving-the-simulated-data" class="section level3">
+<h3>Retrieving the simulated data</h3>
+<p><code>return_data = TRUE</code> returns the simulated data (it can be
+large) as an <strong>end-of-follow-up snapshot</strong>: one row per
+simulated subject per intervention, each variable at its last simulated
+time step, with the accumulated <code>Pred_Y</code>. Earlier time steps
+are not kept.</p>
+<pre class="r"><code>fit_data &lt;- gformula(..., return_data = TRUE)
+
+# One row per MC subject per intervention, at the last time point
+head(fit_data$sim_data)</code></pre>
+<hr />
+</div>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<ul>
+<li>Westreich, D., Cole, S. R., Young, J. G., et al. (2012). The
+parametric g-formula to estimate the effect of highly active
+antiretroviral therapy on incident AIDS or death. <em>Statistics in
+Medicine</em>, 31, 2000–2009.</li>
+<li>Keil, A. P., Edwards, J. K., Richardson, D. B., Naimi, A. I., &amp;
+Cole, S. R. (2014). The parametric g-formula for time-to-event data:
+intuition and a worked example. <em>Epidemiology</em>, 25(6),
+889–897.</li>
+<li>McGrath, S., Lin, V., Zhang, Z., et al. (2020). gfoRmula: An R
+package for estimating the effects of sustained treatment strategies via
+the parametric g-formula. <em>Patterns</em>, 1, 100008.</li>
+<li>Robins, J. M. (1986). A new approach to causal inference in
+mortality studies with a sustained exposure period. <em>Mathematical
+Modelling</em>, 7(9–12), 1393–1512.</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

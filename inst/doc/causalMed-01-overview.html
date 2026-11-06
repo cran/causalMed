@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Getting Started with causalMed</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Getting Started with causalMed</h1>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#introduction" id="toc-introduction">Introduction</a></li>
+<li><a href="#data" id="toc-data">Data</a></li>
+<li><a href="#specifying-models" id="toc-specifying-models">Specifying
+models</a></li>
+<li><a href="#lagged-and-derived-variables" id="toc-lagged-and-derived-variables">Lagged and derived
+variables</a></li>
+<li><a href="#quick-start-total-effects-with-gformula" id="toc-quick-start-total-effects-with-gformula">Quick start: total
+effects with <code>gformula()</code></a></li>
+<li><a href="#quick-start-mediation-with-mediation" id="toc-quick-start-mediation-with-mediation">Quick start: mediation
+with <code>mediation()</code></a></li>
+<li><a href="#parallel-bootstrap" id="toc-parallel-bootstrap">Parallel
+bootstrap</a></li>
+<li><a href="#causal-assumptions" id="toc-causal-assumptions">Causal
+assumptions</a></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul>
+</div>
+
+<div id="introduction" class="section level2">
+<h2>Introduction</h2>
+<p><strong>causalMed</strong> applies the parametric g-formula (Robins
+1986) to longitudinal data with time-varying exposures, mediators and
+confounders, including confounders affected by earlier exposure. It has
+two main functions:</p>
+<ul>
+<li><code>gformula()</code> estimates <strong>total effects</strong>:
+the mean outcome or risk had everyone followed a given exposure strategy
+(Westreich et al. 2012; McGrath et al. 2020).</li>
+<li><code>mediation()</code> splits the effect of an exposure into
+<strong>direct and indirect effects</strong> through one or more
+mediators, either interventional (Lin et al.
+2017) or natural (Zheng &amp; van der Laan 2017).</li>
+</ul>
+<p>This vignette covers what every analysis needs: the data format,
+model specification, lagged variables, and a quick start for each
+function. The other vignettes go further:</p>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Vignette</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>vignette(&quot;causalMed-02-mediation&quot;)</code></td>
+<td>The two mediation estimands, survival outcomes, multiple mediators,
+censoring, natural effects.</td>
+</tr>
+<tr class="even">
+<td><code>vignette(&quot;causalMed-03-gformula&quot;)</code></td>
+<td>Total effects, dynamic interventions, custom distributions,
+bootstrap intervals, a published replication.</td>
+</tr>
+<tr class="odd">
+<td><code>vignette(&quot;causalMed-04-vs-gfoRmula&quot;)</code></td>
+<td>Comparison with the CRAN package <code>gfoRmula</code>.</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>library(causalMed)
+library(data.table)</code></pre>
+</div>
+<div id="data" class="section level2">
+<h2>Data</h2>
+<p>Data must be in <strong>long format</strong>: one row per subject per
+time point, with a numeric time variable.</p>
+<pre class="r"><code>data(&quot;nonsurvivaldata&quot;)
+head(nonsurvivaldata, 10)
+#&gt;    id time          V         L1 L2 A          M     Y_cont Y_bin lag1_A
+#&gt; 1   1    0  0.4365731  0.7601565  0 1  0.3825810         NA    NA     NA
+#&gt; 2   1    1  0.4365731  0.1041467  1 1  1.2635708         NA    NA      1
+#&gt; 3   1    2  0.4365731  0.8956876  0 1  0.6277357         NA    NA      1
+#&gt; 4   1    3  0.4365731  1.6316564  0 1  1.2583611         NA    NA      1
+#&gt; 5   1    4  0.4365731  1.1148361  0 1  0.4602865 0.18880757     1      1
+#&gt; 6   2    0 -1.8666578 -0.3374623  0 1  0.3350378         NA    NA     NA
+#&gt; 7   2    1 -1.8666578 -0.7691214  0 1 -1.0494745         NA    NA      1
+#&gt; 8   2    2 -1.8666578 -0.7474494  0 0 -0.1559896         NA    NA      1
+#&gt; 9   2    3 -1.8666578 -1.4090944  1 0 -1.7178189         NA    NA      0
+#&gt; 10  2    4 -1.8666578 -0.3208144  1 1 -0.3123113 0.03748698     0      0
+#&gt;       lag1_L1 lag1_L2     lag1_M
+#&gt; 1          NA      NA         NA
+#&gt; 2   0.7601565       0  0.3825810
+#&gt; 3   0.1041467       1  1.2635708
+#&gt; 4   0.8956876       0  0.6277357
+#&gt; 5   1.6316564       0  1.2583611
+#&gt; 6          NA      NA         NA
+#&gt; 7  -0.3374623       0  0.3350378
+#&gt; 8  -0.7691214       0 -1.0494745
+#&gt; 9  -0.7474494       0 -0.1559896
+#&gt; 10 -1.4090944       1 -1.7178189</code></pre>
+<p><code>nonsurvivaldata</code> follows 3,000 subjects at times 0 to
+4:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>id</code></td>
+<td>Subject identifier</td>
+</tr>
+<tr class="even">
+<td><code>time</code></td>
+<td>Time index (0 to 4)</td>
+</tr>
+<tr class="odd">
+<td><code>V</code></td>
+<td>Baseline covariate</td>
+</tr>
+<tr class="even">
+<td><code>A</code></td>
+<td>Binary exposure</td>
+</tr>
+<tr class="odd">
+<td><code>L1</code>, <code>L2</code></td>
+<td>Continuous and binary confounders</td>
+</tr>
+<tr class="even">
+<td><code>M</code></td>
+<td>Continuous mediator</td>
+</tr>
+<tr class="odd">
+<td><code>Y_bin</code></td>
+<td>Binary outcome at the end of follow-up</td>
+</tr>
+</tbody>
+</table>
+<p>Within each time point the exposure comes first, the confounders
+respond to it, then the mediator, then the outcome (see
+<code>?nonsurvivaldata</code>).</p>
+</div>
+<div id="specifying-models" class="section level2">
+<h2>Specifying models</h2>
+<p>Each time-varying variable needs a model, created with
+<code>spec_model()</code>. The models are collected in a list <strong>in
+the order the variables are generated</strong> within a time point.</p>
+<pre class="r"><code>spec_model(
+  formula,           # response ~ predictors
+  var_type,          # how values are simulated
+  mod_type,          # role in the causal structure
+  subset = NULL,     # optional: restrict the model to some rows
+  recode = NULL      # optional: recodes() applied before this model
+)</code></pre>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th><code>var_type</code></th>
+<th>Model and simulated values</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&quot;normal&quot;</code></td>
+<td>Linear regression; Gaussian draws, clipped to the observed range by
+default (<code>truncate = TRUE</code>)</td>
+</tr>
+<tr class="even">
+<td><code>&quot;binary&quot;</code></td>
+<td>Logistic regression; Bernoulli draws</td>
+</tr>
+<tr class="odd">
+<td><code>&quot;categorical&quot;</code></td>
+<td>Multinomial logistic regression (<code>nnet::multinom</code>)</td>
+</tr>
+<tr class="even">
+<td><code>&quot;custom&quot;</code></td>
+<td>Your own fitting and simulation functions (see
+<code>vignette(&quot;causalMed-03-gformula&quot;)</code>)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th><code>mod_type</code></th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&quot;exposure&quot;</code></td>
+<td>The variable intervened on</td>
+</tr>
+<tr class="even">
+<td><code>&quot;covariate&quot;</code></td>
+<td>Time-varying confounder</td>
+</tr>
+<tr class="odd">
+<td><code>&quot;mediator&quot;</code></td>
+<td>Mediator (needed by <code>mediation()</code>)</td>
+</tr>
+<tr class="even">
+<td><code>&quot;outcome&quot;</code></td>
+<td>Outcome at the end of follow-up</td>
+</tr>
+<tr class="odd">
+<td><code>&quot;survival&quot;</code></td>
+<td>Discrete-time event indicator</td>
+</tr>
+<tr class="even">
+<td><code>&quot;censor&quot;</code></td>
+<td>Loss-to-follow-up indicator</td>
+</tr>
+</tbody>
+</table>
+<p>A confounder affected by the exposure at the same time point must
+come after the exposure model and before the outcome model.</p>
+</div>
+<div id="lagged-and-derived-variables" class="section level2">
+<h2>Lagged and derived variables</h2>
+<p>The simulation starts from the subject identifier and the baseline
+covariates only. Every lag, counter or other derived variable a model
+uses must therefore be created with <code>recodes()</code>, even if it
+already exists in the data; otherwise the run stops with an error such
+as <code>object &#39;lag1_A&#39; not found</code>.</p>
+<table>
+<colgroup>
+<col width="18%" />
+<col width="40%" />
+<col width="40%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Hook</th>
+<th>When it runs</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>init_recode</code></td>
+<td>First time step, before the models</td>
+<td>Initial values of lags</td>
+</tr>
+<tr class="even">
+<td><code>in_recode</code></td>
+<td>Start of each later time step, before the models</td>
+<td>Update lags</td>
+</tr>
+<tr class="odd">
+<td><code>out_recode</code></td>
+<td>End of each time step, after the models</td>
+<td>Cumulative counts, absorbing states</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>init_rc &lt;- recodes(lag1_A = 0, lag1_L1 = 0, lag1_L2 = 0)   # first time step
+in_rc   &lt;- recodes(lag1_A = A, lag1_L1 = L1, lag1_L2 = L2) # later steps</code></pre>
+<p>Lag columns do not belong in <code>base_vars</code>: they are not
+time-fixed, and a warning is given if they are listed there.</p>
+</div>
+<div id="quick-start-total-effects-with-gformula" class="section level2">
+<h2>Quick start: total effects with <code>gformula()</code></h2>
+<p>Models in the order <strong>A → L1 → L2 → Y</strong>, and three
+strategies: the natural course, always exposed, and never exposed.</p>
+<pre class="r"><code>models_te &lt;- list(
+  spec_model(A     ~ V + lag1_A + lag1_L1 + lag1_L2 + time,
+             var_type = &quot;binary&quot;, mod_type = &quot;exposure&quot;),
+  spec_model(L1    ~ V + A + lag1_L1 + time,
+             var_type = &quot;normal&quot;, mod_type = &quot;covariate&quot;),
+  spec_model(L2    ~ V + A + lag1_L2 + time,
+             var_type = &quot;binary&quot;, mod_type = &quot;covariate&quot;),
+  spec_model(Y_bin ~ V + A + L1 + L2,
+             var_type = &quot;binary&quot;, mod_type = &quot;outcome&quot;)
+)
+
+fit_te &lt;- gformula(
+  data         = nonsurvivaldata,
+  id_var       = &quot;id&quot;,
+  time_var     = &quot;time&quot;,
+  base_vars    = &quot;V&quot;,
+  exposure     = &quot;A&quot;,
+  models       = models_te,
+  intervention = list(natural = NULL, always_treat = 1, never_treat = 0),
+  ref_int      = &quot;natural&quot;,
+  init_recode  = init_rc,
+  in_recode    = in_rc,
+  mc_sample    = 10000,
+  R            = 1,        # set R &gt; 1 for bootstrap confidence intervals
+  quiet        = TRUE,
+  seed         = 2025
+)
+
+fit_te$effect_size   # mean outcome under each strategy
+#&gt;    Intervention       Est
+#&gt;          &lt;fctr&gt;     &lt;num&gt;
+#&gt; 1:      natural 0.2349247
+#&gt; 2: always_treat 0.2522388
+#&gt; 3:  never_treat 0.1066566
+fit_te$estimate      # risk difference and ratio against the natural course
+#&gt;              Intervention  Risk_type    Estimate
+#&gt;                    &lt;char&gt;     &lt;char&gt;       &lt;num&gt;
+#&gt; 1: always_treat - natural Difference  0.01731407
+#&gt; 2: always_treat / natural      Ratio  1.07370051
+#&gt; 3:  never_treat - natural Difference -0.12826810
+#&gt; 4:  never_treat / natural      Ratio  0.45400334</code></pre>
+</div>
+<div id="quick-start-mediation-with-mediation" class="section level2">
+<h2>Quick start: mediation with <code>mediation()</code></h2>
+<p>Add a mediator model and name the outcome. The default estimand is
+the interventional direct and indirect effect (Lin et al. 2017):</p>
+<pre class="r"><code>init_med &lt;- recodes(lag1_A = 0, lag1_L1 = 0, lag1_L2 = 0, lag1_M = 0)
+in_med   &lt;- recodes(lag1_A = A, lag1_L1 = L1, lag1_L2 = L2, lag1_M = M)
+
+models_med &lt;- list(
+  spec_model(A     ~ V + lag1_A + lag1_L1 + lag1_L2 + time,
+             var_type = &quot;binary&quot;, mod_type = &quot;exposure&quot;),
+  spec_model(L1    ~ V + A + lag1_L1 + time,
+             var_type = &quot;normal&quot;, mod_type = &quot;covariate&quot;),
+  spec_model(L2    ~ V + A + lag1_L2 + time,
+             var_type = &quot;binary&quot;, mod_type = &quot;covariate&quot;),
+  spec_model(M     ~ V + A + L1 + L2 + lag1_M + time,
+             var_type = &quot;normal&quot;, mod_type = &quot;mediator&quot;),
+  spec_model(Y_bin ~ V + A + M + L1 + L2,
+             var_type = &quot;binary&quot;, mod_type = &quot;outcome&quot;)
+)
+
+fit_med &lt;- mediation(
+  data        = nonsurvivaldata,
+  id_var      = &quot;id&quot;,
+  time_var    = &quot;time&quot;,
+  base_vars   = &quot;V&quot;,
+  exposure    = &quot;A&quot;,
+  outcome     = &quot;Y_bin&quot;,
+  models      = models_med,
+  init_recode = init_med,
+  in_recode   = in_med,
+  mc_sample   = 10000,
+  R           = 1,
+  quiet       = TRUE,
+  seed        = 2025
+)
+
+fit_med$estimate
+#&gt;                      Effect           RD       RR
+#&gt;                      &lt;char&gt;        &lt;num&gt;    &lt;num&gt;
+#&gt; 1:          Indirect effect  0.068268280 1.413236
+#&gt; 2:            Direct effect  0.087924817 2.137753
+#&gt; 3:             Total effect  0.161254808 2.678705
+#&gt; 4: TE - (Direct + Indirect)  0.005061711       NA
+#&gt; 5:     Mediation Proportion 43.707616415       NA</code></pre>
+<p>The table gives the direct effect, the indirect effect through
+<code>M</code>, the total effect, the decomposition residual (the direct
+and indirect effects sum to the interventional overall effect, not to
+the total effect) and the proportion mediated.
+<code>vignette(&quot;causalMed-02-mediation&quot;)</code> explains each row, the
+natural effects of <code>mediation_type = &quot;N&quot;</code>, and how to choose
+between the two.</p>
+</div>
+<div id="parallel-bootstrap" class="section level2">
+<h2>Parallel bootstrap</h2>
+<p>With <code>R &gt; 1</code>, bootstrap replicates run through
+<code>future.apply</code>. Set a parallel plan before the call:</p>
+<pre class="r"><code>future::plan(future::multisession)
+fit &lt;- gformula(..., R = 500)
+future::plan(future::sequential)</code></pre>
+</div>
+<div id="causal-assumptions" class="section level2">
+<h2>Causal assumptions</h2>
+<p>The g-formula identifies these effects under assumptions that the
+package cannot check (Robins 1986; Westreich et al. 2012; Keil et
+al. 2014):</p>
+<ol style="list-style-type: decimal">
+<li><strong>Consistency</strong>: the observed outcome equals the
+potential outcome under the observed exposure history.</li>
+<li><strong>Positivity</strong>: each exposure level has a non-zero
+probability for every covariate history that occurs under the
+intervention.</li>
+<li><strong>Sequential exchangeability</strong>: no unmeasured
+confounding at each time point, given the measured past.</li>
+</ol>
+<p>The natural effects of <code>mediation_type = &quot;N&quot;</code> are
+identified under sequential randomization and positivity (Zheng &amp;
+van der Laan 2017, Lemma 1). Reading them as
+<strong>individual-level</strong> natural effects additionally requires
+a cross-world assumption that is not expected to hold when a
+mediator-outcome confounder is affected by the exposure, as
+<code>L1</code> and <code>L2</code> are here (Avin, Shpitser &amp; Pearl
+2005; VanderWeele &amp; Tchetgen Tchetgen 2017). The interventional
+effects of <code>mediation_type = &quot;I&quot;</code> do not need it.</p>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<ul>
+<li>Avin, C., Shpitser, I., &amp; Pearl, J. (2005). Identifiability of
+path-specific effects. <em>Proceedings of the 19th International Joint
+Conference on Artificial Intelligence</em>, 357–363.</li>
+<li>Keil, A. P., Edwards, J. K., Richardson, D. B., Naimi, A. I., &amp;
+Cole, S. R. (2014). The parametric g-formula for time-to-event data:
+intuition and a worked example. <em>Epidemiology</em>, 25(6),
+889–897.</li>
+<li>Lin, S.-H., Young, J. G., Logan, R., &amp; VanderWeele, T. J.
+(2017). Mediation analysis for a survival outcome with time-varying
+exposures, mediators, and confounders. <em>Statistics in Medicine</em>,
+36, 4153–4166.</li>
+<li>McGrath, S., Lin, V., Zhang, Z., et al. (2020). gfoRmula: An R
+package for estimating the effects of sustained treatment strategies via
+the parametric g-formula. <em>Patterns</em>, 1, 100008.</li>
+<li>Robins, J. M. (1986). A new approach to causal inference in
+mortality studies with a sustained exposure period: application to
+control of the healthy worker survivor effect. <em>Mathematical
+Modelling</em>, 7(9–12), 1393–1512.</li>
+<li>VanderWeele, T. J., &amp; Tchetgen Tchetgen, E. J. (2017). Mediation
+analysis with time varying exposures and mediators. <em>Journal of the
+Royal Statistical Society: Series B</em>, 79(3), 917–938.</li>
+<li>Westreich, D., Cole, S. R., Young, J. G., et al. (2012). The
+parametric g-formula to estimate the effect of highly active
+antiretroviral therapy on incident AIDS or death. <em>Statistics in
+Medicine</em>, 31, 2000–2009.</li>
+<li>Zheng, W., &amp; van der Laan, M. (2017). Longitudinal mediation
+analysis with time-varying mediators and exposures, with application to
+survival outcomes. <em>Journal of Causal Inference</em>, 5(2),
+20160006.</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>causalMed and gfoRmula: A Comparative Overview</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">causalMed and gfoRmula: A Comparative
+Overview</h1>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#overview" id="toc-overview">Overview</a></li>
+<li><a href="#shared-foundation" id="toc-shared-foundation">Shared
+foundation</a></li>
+<li><a href="#what-gformula-offers-that-causalmed-does-not" id="toc-what-gformula-offers-that-causalmed-does-not">What gfoRmula
+offers that causalMed does not</a></li>
+<li><a href="#what-causalmed-adds-mediation" id="toc-what-causalmed-adds-mediation">What causalMed adds:
+mediation</a></li>
+<li><a href="#interfaces" id="toc-interfaces">Interfaces</a></li>
+<li><a href="#side-by-side-estimates" id="toc-side-by-side-estimates">Side-by-side estimates</a>
+<ul>
+<li><a href="#data-preparation" id="toc-data-preparation">Data
+preparation</a></li>
+<li><a href="#example-1-binary-end-of-follow-up-outcome" id="toc-example-1-binary-end-of-follow-up-outcome">Example 1: Binary
+end-of-follow-up outcome</a></li>
+<li><a href="#example-2-survival-time-to-event-outcome" id="toc-example-2-survival-time-to-event-outcome">Example 2: Survival
+(time-to-event) outcome</a></li>
+<li><a href="#example-3-dynamic-intervention" id="toc-example-3-dynamic-intervention">Example 3: Dynamic
+intervention</a></li>
+<li><a href="#larger-monte-carlo-sample" id="toc-larger-monte-carlo-sample">Larger Monte Carlo sample</a></li>
+</ul></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul>
+</div>
+
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p><code>gfoRmula</code> (McGrath et al. 2020) is the established CRAN
+implementation of the parametric g-formula in R, and
+<code>causalMed</code> uses it as the benchmark for its total-effect
+function, <code>gformula()</code>. This vignette sets out what the two
+packages share, what <code>gfoRmula</code> offers that
+<code>causalMed</code> does not, what <code>causalMed</code> adds, and
+how their estimates compare on the same data.</p>
+<pre class="r"><code>library(causalMed)
+library(data.table)</code></pre>
+</div>
+<div id="shared-foundation" class="section level2">
+<h2>Shared foundation</h2>
+<p>Both packages implement the same algorithm, that of the GFORMULA SAS
+macro (Logan, Young, Taubman, Hernán and colleagues), of which
+<code>gfoRmula</code> is the R port: fit parametric models to the
+long-format data, resample baseline records into a Monte Carlo cohort,
+simulate the time-varying variables forward one time step at a time
+under each intervention, compute survival risk as <span class="math inline">\(1 - \prod_t (1 - h_t)\)</span> with censoring
+removed under intervention, and bootstrap subjects for confidence
+intervals.</p>
+<p>The GFORMULA macro and <code>gfoRmula</code> estimate total effects
+only. The direct and indirect effects of <code>causalMed</code> go
+beyond both; its interventional mediator permutation follows a separate
+SAS macro, <code>mGFORMULA</code> (Lin et al. 2017).</p>
+</div>
+<div id="what-gformula-offers-that-causalmed-does-not" class="section level2">
+<h2>What gfoRmula offers that causalMed does not</h2>
+<p><code>gfoRmula</code> is the more mature and complete package for
+total-effect estimation, with a dedicated publication (McGrath et
+al. 2020), documentation and vignettes. <code>causalMed</code> is at an
+earlier stage of development.</p>
+<p><strong>More covariate types.</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>Covariate type</th>
+<th align="center">gfoRmula</th>
+<th align="center">causalMed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>&quot;binary&quot;</code>, <code>&quot;normal&quot;</code>,
+<code>&quot;categorical&quot;</code></td>
+<td align="center">✓</td>
+<td align="center">✓</td>
+</tr>
+<tr class="even">
+<td><code>&quot;bounded normal&quot;</code> (model fitted on a rescaled
+response)</td>
+<td align="center">✓</td>
+<td align="center">—</td>
+</tr>
+<tr class="odd">
+<td><code>&quot;zero-inflated normal&quot;</code></td>
+<td align="center">✓</td>
+<td align="center">—</td>
+</tr>
+<tr class="even">
+<td><code>&quot;truncated normal&quot;</code></td>
+<td align="center">✓</td>
+<td align="center">—</td>
+</tr>
+<tr class="odd">
+<td><code>&quot;absorbing&quot;</code></td>
+<td align="center">✓</td>
+<td align="center">—</td>
+</tr>
+<tr class="even">
+<td><code>&quot;categorical time&quot;</code></td>
+<td align="center">✓</td>
+<td align="center">—</td>
+</tr>
+</tbody>
+</table>
+<p>Both packages clip simulated normal values to the observed range by
+default: <code>spec_model(truncate = TRUE)</code> in
+<code>causalMed</code> and <code>sim_trunc = TRUE</code> in
+<code>gfoRmula</code>, documented there as “whether to truncate
+simulated covariates to their range in the observed data set”.
+<code>gfoRmula</code>’s <code>&quot;bounded normal&quot;</code> is a different
+thing, a covariate type fitted on a response rescaled to
+<code>[0, 1]</code>. For the other types, <code>causalMed</code> offers
+only <code>var_type = &quot;custom&quot;</code> with user-written fitting and
+simulation functions, which leaves the choice and validation of the
+distribution to the user.</p>
+<p><strong>Competing events.</strong> <code>gfoRmula</code> models
+competing events through <code>compevent_name</code>;
+<code>causalMed</code> has no competing-event interface.</p>
+<p><strong>Intervention functions.</strong> <code>gfoRmula</code>
+interventions are R functions that receive the simulated data and the
+time index, and can be limited to chosen time points
+(<code>int_times</code>). <code>causalMed</code> uses
+<code>dyn_int()</code>, an expression evaluated in the simulated data at
+each step; the current <code>time_var</code> value is in scope
+(e.g. <code>dyn_int(as.numeric(A &gt; 0 &amp; time &gt;= 2))</code>),
+and history-dependent rules use lagged columns maintained with the
+recode hooks.</p>
+</div>
+<div id="what-causalmed-adds-mediation" class="section level2">
+<h2>What causalMed adds: mediation</h2>
+<p><code>gfoRmula</code> does not do mediation analysis.
+<code>mediation()</code> decomposes the effect of a time-varying
+exposure into direct and indirect effects, as interventional effects
+(<code>mediation_type = &quot;I&quot;</code>; Lin et al. 2017), with one or more
+mediators, or natural effects (<code>&quot;N&quot;</code>; Zheng &amp; van der
+Laan 2017), estimated by g-computation or targeted minimum loss-based
+estimation. See <code>vignette(&quot;causalMed-01-overview&quot;)</code> for a
+quick start and <code>vignette(&quot;causalMed-02-mediation&quot;)</code> for the
+details.</p>
+</div>
+<div id="interfaces" class="section level2">
+<h2>Interfaces</h2>
+<table>
+<colgroup>
+<col width="28%" />
+<col width="39%" />
+<col width="32%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aspect</th>
+<th>causalMed</th>
+<th>gfoRmula</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Models</td>
+<td>One <code>spec_model()</code> per variable (formula,
+<code>var_type</code>, <code>mod_type</code>), in a list</td>
+<td><code>covnames</code>, <code>covtypes</code>,
+<code>covparams</code>, <code>ymodel</code>,
+<code>outcome_type</code></td>
+</tr>
+<tr class="even">
+<td>Histories</td>
+<td>Expressions in <code>init_recode</code>, <code>in_recode</code>,
+<code>out_recode</code> via <code>recodes()</code></td>
+<td>History functions such as <code>lagged</code> and
+<code>cumavg</code>, via <code>histories</code> and
+<code>histvars</code></td>
+</tr>
+<tr class="odd">
+<td>Interventions</td>
+<td>Named list of <code>NULL</code> (natural course), static values or
+<code>dyn_int()</code> rules</td>
+<td><code>intervention&lt;i&gt;.&lt;variable&gt;</code> arguments
+holding an intervention function and its values</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="side-by-side-estimates" class="section level2">
+<h2>Side-by-side estimates</h2>
+<p>For total effects the two packages implement the same estimator, so
+with the same models and truncation settings their estimates should
+agree up to Monte Carlo error. We compare them on a binary
+end-of-follow-up outcome and a survival outcome.</p>
+<div id="data-preparation" class="section level3">
+<h3>Data preparation</h3>
+<pre class="r"><code>data(&quot;nonsurvivaldata&quot;, package = &quot;causalMed&quot;)
+dat &lt;- as.data.table(nonsurvivaldata)
+dat[, time := as.integer(time)]
+setorder(dat, id, time)
+
+# Lag recodes (applied inside the Monte Carlo loop)
+init_rc &lt;- recodes(lag1_A = 0, lag1_L1 = 0, lag1_L2 = 0)
+in_rc   &lt;- recodes(lag1_A = A, lag1_L1 = L1, lag1_L2 = L2)</code></pre>
+<p>These models use a simplified <code>L → A</code> ordering within each
+period, not the <code>A → L</code> process of
+<code>?nonsurvivaldata</code>. Both packages receive the same
+specification, so the comparison is unaffected; in applied work the
+order should match the assumed data-generating process.</p>
+</div>
+<div id="example-1-binary-end-of-follow-up-outcome" class="section level3">
+<h3>Example 1: Binary end-of-follow-up outcome</h3>
+<p><strong>causalMed</strong></p>
+<pre class="r"><code>models_cm &lt;- list(
+  spec_model(L1 ~ lag1_A + lag1_L1 + V + time,
+             var_type = &quot;normal&quot;, mod_type = &quot;covariate&quot;),
+  spec_model(L2 ~ lag1_A + lag1_L2 + V + time,
+             var_type = &quot;binary&quot;, mod_type = &quot;covariate&quot;),
+  spec_model(A  ~ lag1_A + L1 + L2 + V + time,
+             var_type = &quot;binary&quot;, mod_type = &quot;exposure&quot;),
+  spec_model(Y_bin ~ A + L1 + L2,
+             var_type = &quot;binary&quot;, mod_type = &quot;outcome&quot;)
+)
+
+fit_cm &lt;- causalMed::gformula(
+  data         = dat,
+  id_var       = &quot;id&quot;,
+  time_var     = &quot;time&quot;,
+  base_vars    = &quot;V&quot;,
+  exposure     = &quot;A&quot;,
+  models       = models_cm,
+  intervention = list(natural = NULL, always = 1, never = 0),
+  ref_int      = &quot;natural&quot;,
+  init_recode  = init_rc,
+  in_recode    = in_rc,
+  mc_sample    = 10000,
+  R            = 1,
+  quiet        = TRUE,
+  seed         = 20250915
+)
+
+fit_cm$effect_size
+#&gt;    Intervention       Est
+#&gt;          &lt;fctr&gt;     &lt;num&gt;
+#&gt; 1:      natural 0.2345816
+#&gt; 2:       always 0.2550366
+#&gt; 3:        never 0.1029334</code></pre>
+<p><strong>gfoRmula</strong></p>
+<pre class="r"><code>suppressPackageStartupMessages(requireNamespace(&quot;gfoRmula&quot;))
+
+fit_gf &lt;- gfoRmula::gformula(
+  obs_data     = copy(dat),
+  id           = &quot;id&quot;,
+  time_name    = &quot;time&quot;,
+  time_points  = length(unique(dat$time)),
+  covnames     = c(&quot;L1&quot;, &quot;L2&quot;, &quot;A&quot;),
+  covtypes     = c(&quot;normal&quot;, &quot;binary&quot;, &quot;binary&quot;),
+  basecovs     = &quot;V&quot;,
+  covparams    = list(covmodels = c(
+    L1 ~ lag1_A + lag1_L1 + V + time,
+    L2 ~ lag1_A + lag1_L2 + V + time,
+    A  ~ lag1_A + L1 + L2 + V + time
+  )),
+  ymodel       = Y_bin ~ A + L1 + L2,
+  outcome_name = &quot;Y_bin&quot;,
+  outcome_type = &quot;binary_eof&quot;,
+  histories    = c(gfoRmula::lagged),
+  histvars     = list(c(&quot;A&quot;, &quot;L1&quot;, &quot;L2&quot;)),
+  intervention1.A = list(gfoRmula::static, rep(1, length(unique(dat$time)))),
+  intervention2.A = list(gfoRmula::static, rep(0, length(unique(dat$time)))),
+  int_descript = c(&quot;Always treat&quot;, &quot;Never treat&quot;),
+  nsimul       = 10000,
+  seed         = 20250915
+)
+
+fit_gf$result[, c(&quot;k&quot;, &quot;g-form mean&quot;)]
+#&gt;        k g-form mean
+#&gt;    &lt;num&gt;       &lt;num&gt;
+#&gt; 1:     4   0.2365039
+#&gt; 2:     4   0.2562084
+#&gt; 3:     4   0.1047391</code></pre>
+<p><strong>Side-by-side at final time point</strong></p>
+<pre class="r"><code>gf_res &lt;- fit_gf$result[k == max(fit_gf$result$k),
+                         c(&quot;Interv.&quot;, &quot;g-form mean&quot;)]
+gf_res[, Intervention := c(&quot;natural&quot;, &quot;always&quot;, &quot;never&quot;)]
+setnames(gf_res, &quot;g-form mean&quot;, &quot;gfoRmula&quot;)
+gf_res[, `:=`(gfoRmula = round(gfoRmula, 4), Interv. = NULL)]
+
+cm_res &lt;- fit_cm$effect_size[, .(Intervention, causalMed = round(Est, 4))]
+merge(cm_res, gf_res, by = &quot;Intervention&quot;)
+#&gt; Key: &lt;Intervention&gt;
+#&gt;    Intervention causalMed gfoRmula
+#&gt;          &lt;char&gt;     &lt;num&gt;    &lt;num&gt;
+#&gt; 1:       always    0.2550   0.2562
+#&gt; 2:      natural    0.2346   0.2365
+#&gt; 3:        never    0.1029   0.1047</code></pre>
+</div>
+<div id="example-2-survival-time-to-event-outcome" class="section level3">
+<h3>Example 2: Survival (time-to-event) outcome</h3>
+<p><strong>causalMed</strong></p>
+<pre class="r"><code>data(&quot;survivaldata&quot;, package = &quot;causalMed&quot;)
+dat_s &lt;- as.data.table(survivaldata)
+setorder(dat_s, id, time)
+
+models_surv &lt;- list(
+  spec_model(L ~ V + lag1_L + time,
+             var_type = &quot;normal&quot;, mod_type = &quot;covariate&quot;),
+  spec_model(A ~ V + lag1_A + lag1_L + L + time,
+             var_type = &quot;binary&quot;, mod_type = &quot;exposure&quot;),
+  spec_model(Y ~ lag1_A + A + L + lag1_L + time,
+             var_type = &quot;binary&quot;, mod_type = &quot;survival&quot;)
+)
+
+fit_cm_s &lt;- causalMed::gformula(
+  data         = dat_s,
+  id_var       = &quot;id&quot;,
+  time_var     = &quot;time&quot;,
+  base_vars    = &quot;V&quot;,
+  exposure     = &quot;A&quot;,
+  models       = models_surv,
+  intervention = list(natural = NULL, never = 0, always = 1),
+  ref_int      = &quot;natural&quot;,
+  init_recode  = recodes(lag1_L = 0, lag1_A = 0),
+  in_recode    = recodes(lag1_L = L, lag1_A = A),
+  mc_sample    = 10000,
+  R            = 1,
+  quiet        = TRUE,
+  seed         = 20250915
+)
+
+fit_cm_s$effect_size
+#&gt;    Intervention       Est
+#&gt;          &lt;fctr&gt;     &lt;num&gt;
+#&gt; 1:      natural 0.6457796
+#&gt; 2:        never 0.4036755
+#&gt; 3:       always 0.7849632</code></pre>
+<p><strong>gfoRmula</strong></p>
+<pre class="r"><code>T_max &lt;- length(unique(dat_s$time))
+
+fit_gf_s &lt;- gfoRmula::gformula(
+  obs_data     = copy(dat_s),
+  id           = &quot;id&quot;,
+  time_name    = &quot;time&quot;,
+  time_points  = T_max,
+  covnames     = c(&quot;L&quot;, &quot;A&quot;),              # same order as the causalMed list
+  covtypes     = c(&quot;normal&quot;, &quot;binary&quot;),
+  basecovs     = &quot;V&quot;,
+  covparams    = list(covmodels = c(
+    L ~ V + lag1_L + time,
+    A ~ V + lag1_A + lag1_L + L + time
+  )),
+  ymodel       = Y ~ lag1_A + A + L + lag1_L + time,
+  outcome_name = &quot;Y&quot;,
+  outcome_type = &quot;survival&quot;,
+  histories    = c(gfoRmula::lagged),
+  histvars     = list(c(&quot;A&quot;, &quot;L&quot;)),
+  intervention1.A = list(gfoRmula::static, rep(0, T_max)),
+  intervention2.A = list(gfoRmula::static, rep(1, T_max)),
+  int_descript = c(&quot;Never treat&quot;, &quot;Always treat&quot;),
+  nsimul       = 10000,
+  seed         = 20250915,
+  nsamples     = 0
+)
+
+fit_gf_s$result[k == max(fit_gf_s$result$k), c(&quot;Interv.&quot;, &quot;g-form risk&quot;)]
+#&gt;    Interv. g-form risk
+#&gt;      &lt;num&gt;       &lt;num&gt;
+#&gt; 1:       0   0.6445117
+#&gt; 2:       1   0.4036506
+#&gt; 3:       2   0.7849414</code></pre>
+<p><strong>Side-by-side at final time point</strong></p>
+<pre class="r"><code>gf_s_res &lt;- fit_gf_s$result[k == max(fit_gf_s$result$k),
+                              c(&quot;Interv.&quot;, &quot;g-form risk&quot;)]
+gf_s_res[, Intervention := c(&quot;natural&quot;, &quot;never&quot;, &quot;always&quot;)]
+setnames(gf_s_res, &quot;g-form risk&quot;, &quot;gfoRmula&quot;)
+gf_s_res[, `:=`(gfoRmula = round(gfoRmula, 4), Interv. = NULL)]
+
+cm_s_res &lt;- fit_cm_s$effect_size[, .(Intervention,
+                                      causalMed = round(Est, 4))]
+merge(cm_s_res, gf_s_res, by = &quot;Intervention&quot;)
+#&gt; Key: &lt;Intervention&gt;
+#&gt;    Intervention causalMed gfoRmula
+#&gt;          &lt;char&gt;     &lt;num&gt;    &lt;num&gt;
+#&gt; 1:       always    0.7850   0.7849
+#&gt; 2:      natural    0.6458   0.6445
+#&gt; 3:        never    0.4037   0.4037</code></pre>
+</div>
+<div id="example-3-dynamic-intervention" class="section level3">
+<h3>Example 3: Dynamic intervention</h3>
+<p>The risk under “treat only if L1 &gt; 0”. The syntax differs; the
+estimand is the same.</p>
+<p><strong>causalMed</strong>: <code>dyn_int()</code> holds the rule as
+an expression, evaluated in the simulated data at each time step:</p>
+<pre class="r"><code>fit_dyn &lt;- causalMed::gformula(
+  data         = dat,
+  id_var       = &quot;id&quot;,
+  time_var     = &quot;time&quot;,
+  base_vars    = &quot;V&quot;,
+  exposure     = &quot;A&quot;,
+  models       = models_cm,
+  intervention = list(natural = NULL, treat_if_L1_pos = dyn_int(as.numeric(L1 &gt; 0))),
+  ref_int      = &quot;natural&quot;,
+  init_recode  = init_rc,
+  in_recode    = in_rc,
+  mc_sample    = 5000,
+  R            = 1,
+  quiet        = TRUE,
+  seed         = 20250915
+)
+
+fit_dyn$effect_size
+#&gt;       Intervention       Est
+#&gt;             &lt;fctr&gt;     &lt;num&gt;
+#&gt; 1:         natural 0.2348336
+#&gt; 2: treat_if_L1_pos 0.2303614
+fit_dyn$estimate
+#&gt;                 Intervention  Risk_type     Estimate
+#&gt;                       &lt;char&gt;     &lt;char&gt;        &lt;num&gt;
+#&gt; 1: treat_if_L1_pos - natural Difference -0.004472208
+#&gt; 2: treat_if_L1_pos / natural      Ratio  0.980955847</code></pre>
+<p><strong>gfoRmula</strong>: a user-written intervention function:</p>
+<pre class="r"><code>treat_if_L1_pos &lt;- function(newdf, pool, intvar, intvals, time_name, t) {
+  newdf[, (intvar) := as.integer(L1 &gt; 0)]
+}
+
+gfoRmula::gformula(
+  ...,
+  intervention1.A = list(treat_if_L1_pos),
+  int_descript    = &quot;Treat if L1 &gt; 0&quot;
+)</code></pre>
+<p>Both evaluate the rule in the simulated data at each time step.</p>
+</div>
+<div id="larger-monte-carlo-sample" class="section level3">
+<h3>Larger Monte Carlo sample</h3>
+<p>Repeating Example 1 with 50,000 rather than 10,000 simulated subjects
+shrinks the Monte Carlo part of the difference. Both packages fit the
+same models to the same data, so what remains is Monte Carlo
+variability.</p>
+<pre class="r"><code>fit_cv_cm &lt;- causalMed::gformula(
+  data         = dat, id_var = &quot;id&quot;, time_var = &quot;time&quot;, base_vars = &quot;V&quot;,
+  exposure     = &quot;A&quot;, models = models_cm,
+  intervention = list(natural = NULL, always = 1),
+  ref_int      = &quot;natural&quot;,
+  init_recode  = init_rc, in_recode = in_rc,
+  mc_sample    = 50000, R = 1, quiet = TRUE, seed = 20250915
+)
+
+fit_cv_gf &lt;- gfoRmula::gformula(
+  obs_data = copy(dat), id = &quot;id&quot;, time_name = &quot;time&quot;,
+  time_points = length(unique(dat$time)),
+  covnames = c(&quot;L1&quot;,&quot;L2&quot;,&quot;A&quot;), covtypes = c(&quot;normal&quot;,&quot;binary&quot;,&quot;binary&quot;),
+  basecovs = &quot;V&quot;,
+  covparams = list(covmodels = c(
+    L1 ~ lag1_A + lag1_L1 + V + time,
+    L2 ~ lag1_A + lag1_L2 + V + time,
+    A  ~ lag1_A + L1 + L2 + V + time
+  )),
+  ymodel = Y_bin ~ A + L1 + L2, outcome_name = &quot;Y_bin&quot;,
+  outcome_type = &quot;binary_eof&quot;,
+  histories = c(gfoRmula::lagged), histvars = list(c(&quot;A&quot;,&quot;L1&quot;,&quot;L2&quot;)),
+  intervention1.A = list(gfoRmula::static, rep(1, length(unique(dat$time)))),
+  int_descript = &quot;Always treat&quot;,
+  nsimul = 50000, seed = 20250915
+)
+
+cm_vals &lt;- round(fit_cv_cm$effect_size$Est, 5)
+gf_vals &lt;- round(fit_cv_gf$result[k == max(fit_cv_gf$result$k)][[&quot;g-form mean&quot;]], 5)
+
+data.frame(
+  Intervention = c(&quot;natural&quot;, &quot;always&quot;),
+  causalMed    = cm_vals,
+  gfoRmula     = gf_vals,
+  Difference   = round(abs(cm_vals - gf_vals), 5)
+)
+#&gt;   Intervention causalMed gfoRmula Difference
+#&gt; 1      natural   0.23445  0.23507    0.00062
+#&gt; 2       always   0.25441  0.25448    0.00007</code></pre>
+<p>The <code>Difference</code> column is what this run produced. The
+package’s test suite runs the same comparison against
+<code>gfoRmula</code> for a binary end-of-follow-up outcome, a survival
+outcome and a dynamic intervention, and requires agreement within 0.005.
+That agreement holds for those data-generating processes and model
+specifications, and does not by itself extend to others.</p>
+</div>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<ol style="list-style-type: decimal">
+<li><p>Lin, S. H., Young, J. G., Logan, R., &amp; VanderWeele, T. J.
+(2017). Mediation analysis for a survival outcome with time-varying
+exposures, mediators, and confounders. <em>Statistics in Medicine</em>,
+36(26), 4153–4166.</p></li>
+<li><p>McGrath, S., Lin, V., Zhang, Z., et al. (2020). gfoRmula: An R
+Package for Estimating the Effects of Sustained Treatment Strategies via
+the Parametric g-Formula. <em>Patterns</em>, 1, 100008.</p></li>
+<li><p>Zheng, W., &amp; van der Laan, M. (2017). Longitudinal mediation
+analysis with time-varying mediators and exposures, with application to
+survival outcomes. <em>Journal of Causal Inference</em>, 5(2).</p></li>
+</ol>
+<p>Package versions used for this comparison:</p>
+<pre class="r"><code>c(causalMed = as.character(packageVersion(&quot;causalMed&quot;)),
+  gfoRmula  = if (has_gfoRmula) as.character(packageVersion(&quot;gfoRmula&quot;)) else NA)
+#&gt; causalMed  gfoRmula 
+#&gt;   &quot;0.1.3&quot;   &quot;1.1.1&quot;</code></pre>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

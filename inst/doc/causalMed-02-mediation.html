@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Causal Mediation Analysis with causalMed</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Causal Mediation Analysis with
+causalMed</h1>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#introduction" id="toc-introduction">Introduction</a></li>
+<li><a href="#the-two-estimands" id="toc-the-two-estimands">The two
+estimands</a></li>
+<li><a href="#requirements" id="toc-requirements">Requirements</a></li>
+<li><a href="#survival-data" id="toc-survival-data">Survival
+data</a></li>
+<li><a href="#single-mediator-interventional-effects" id="toc-single-mediator-interventional-effects">Single mediator:
+interventional effects</a>
+<ul>
+<li><a href="#the-interventions" id="toc-the-interventions">The
+interventions</a></li>
+<li><a href="#the-decomposition" id="toc-the-decomposition">The
+decomposition</a></li>
+<li><a href="#permutation-averaging-n_vw" id="toc-permutation-averaging-n_vw">Permutation averaging:
+<code>n_vw</code></a></li>
+<li><a href="#other-exposure-regimes" id="toc-other-exposure-regimes">Other exposure regimes</a></li>
+</ul></li>
+<li><a href="#multiple-mediators-the-yamamuro-et-al.-2021-simulation" id="toc-multiple-mediators-the-yamamuro-et-al.-2021-simulation">Multiple
+mediators: the Yamamuro et al. (2021) simulation</a></li>
+<li><a href="#censoring" id="toc-censoring">Censoring</a></li>
+<li><a href="#absorbing-states-with-subset" id="toc-absorbing-states-with-subset">Absorbing states with
+<code>subset</code></a></li>
+<li><a href="#bootstrap-confidence-intervals" id="toc-bootstrap-confidence-intervals">Bootstrap confidence
+intervals</a></li>
+<li><a href="#natural-effects" id="toc-natural-effects">Natural
+effects</a>
+<ul>
+<li><a href="#targeted-estimation" id="toc-targeted-estimation">Targeted
+estimation</a></li>
+</ul></li>
+<li><a href="#references" id="toc-references">References</a></li>
+</ul>
+</div>
+
+<div id="introduction" class="section level2">
+<h2>Introduction</h2>
+<p><code>mediation()</code> splits the effect of a time-varying exposure
+into a <strong>direct</strong> effect and an <strong>indirect</strong>
+effect through one or more time-varying mediators, including when
+confounders are affected by earlier exposure, the setting the
+mediational g-formula was developed for (Lin et al. 2017; VanderWeele
+&amp; Tchetgen Tchetgen 2017). This vignette works through a survival
+example and reads every row of the output, then covers other exposure
+regimes, multiple mediators, censoring, bootstrap intervals and natural
+effects.</p>
+<p>Data format, <code>spec_model()</code> and the <code>recodes()</code>
+hooks are introduced in
+<code>vignette(&quot;causalMed-01-overview&quot;)</code>.</p>
+<pre class="r"><code>library(causalMed)
+library(data.table)</code></pre>
+</div>
+<div id="the-two-estimands" class="section level2">
+<h2>The two estimands</h2>
+<p><code>mediation_type</code> chooses between two definitions of the
+direct and indirect effects.</p>
+<p><strong>Natural effects</strong> (<code>&quot;N&quot;</code>; Zheng &amp; van
+der Laan 2017) decompose the total effect exactly:</p>
+<p><span class="math display">\[\underbrace{E[Y_{1,M(1)}] -
+E[Y_{0,M(0)}]}_{\text{Total effect}} =
+  \underbrace{E[Y_{1,M(0)}] - E[Y_{0,M(0)}]}_{\text{Direct effect}} +
+  \underbrace{E[Y_{1,M(1)}] - E[Y_{1,M(0)}]}_{\text{Indirect
+effect}}\]</span></p>
+<p>Here the mediator is drawn from its <strong>conditional</strong>
+distribution: at each time point it is predicted from the subject’s own
+history, with the exposure and its first-order lags set to the other
+level.</p>
+<p><strong>Interventional effects</strong> (<code>&quot;I&quot;</code>, the
+default; Lin et al. 2017) set the mediator to a random draw <span class="math inline">\(G_{a^*}\)</span> from its
+<strong>marginal</strong> distribution under <span class="math inline">\(a^*\)</span>, drawn independently for each
+mediator. The direct and indirect effects then sum to the
+<strong>interventional overall effect</strong> <span class="math inline">\(E[Y_{1,G_1}] - E[Y_{0,G_0}]\)</span>, which
+generally differs from the total effect <span class="math inline">\(E[Y_1] - E[Y_0]\)</span>. <code>mediation()</code>
+reports the total effect separately and adds the difference as a row,
+<code>TE - (Direct + Indirect)</code>, the decomposition residual.</p>
+<table>
+<colgroup>
+<col width="4%" />
+<col width="53%" />
+<col width="41%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Interventional (<code>&quot;I&quot;</code>)</th>
+<th>Natural (<code>&quot;N&quot;</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mediator drawn from</td>
+<td>Marginal distribution (permutation)</td>
+<td>Conditional distribution (own history)</td>
+</tr>
+<tr class="even">
+<td>Cross-world assumption needed</td>
+<td>No</td>
+<td>Only to read the effects as individual-level</td>
+</tr>
+<tr class="odd">
+<td>Identified with exposure-affected confounders</td>
+<td>Yes</td>
+<td>Yes, as the conditional-draw estimand</td>
+</tr>
+<tr class="even">
+<td>Several mediators</td>
+<td>Yes (Yamamuro et al. 2021)</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td>Reference</td>
+<td>Lin et al. (2017)</td>
+<td>Zheng &amp; van der Laan (2017)</td>
+</tr>
+</tbody>
+</table>
+<p>Zheng &amp; van der Laan (2017, Lemma 1) identify the
+<code>&quot;N&quot;</code> effects under sequential randomization and positivity.
+Reading them as <strong>individual-level</strong> natural effects,
+contrasts of each subject’s own counterfactual mediator, additionally
+requires a cross-world assumption that is not expected to hold when a
+mediator-outcome confounder is itself affected by the exposure (Avin,
+Shpitser &amp; Pearl 2005; VanderWeele &amp; Tchetgen Tchetgen 2017).
+For that setting VanderWeele &amp; Tchetgen Tchetgen (2017) propose the
+interventional effects, which is why <code>&quot;I&quot;</code> is the default.
+With <code>&quot;N&quot;</code>, <code>mediation()</code> warns when a covariate
+model includes the exposure; the check reads formulas only and cannot
+confirm or rule out such a confounder.</p>
+</div>
+<div id="requirements" class="section level2">
+<h2>Requirements</h2>
+<ul>
+<li><strong>Binary exposure</strong>, coded 0/1.</li>
+<li><strong>At least one mediator model</strong>
+(<code>mod_type = &quot;mediator&quot;</code>). Several mediators, in temporal
+order, are supported under <code>&quot;I&quot;</code> only.</li>
+<li><strong>Model order</strong> follows the order in which variables
+are generated within a time point, typically <code>A → L → M → Y</code>,
+or <code>A → M → L → Y</code> when the confounders respond to the
+mediator (the setting of Lin et al. 2017). A warning is given if the
+exposure follows the mediator or the mediator follows the outcome.</li>
+<li><strong>Outcome</strong>: binary or continuous at the end of
+follow-up (<code>mod_type = &quot;outcome&quot;</code>) or a discrete-time event
+(<code>mod_type = &quot;survival&quot;</code>).</li>
+</ul>
+</div>
+<div id="survival-data" class="section level2">
+<h2>Survival data</h2>
+<p>With a survival outcome, a <code>mod_type = &quot;survival&quot;</code> model
+estimates the discrete-time hazard among subjects still at risk. The
+simulation accumulates it into the cumulative incidence <span class="math inline">\(1 - \prod_t (1 - h_t)\)</span>, so every reported
+quantity is a <strong>risk of the event by the end of
+follow-up</strong>. The data must have one row per subject per period at
+risk, with no rows after the event.</p>
+<pre class="r"><code>data(&quot;survivaldata&quot;)
+dat &lt;- as.data.table(survivaldata)
+head(dat, 8)
+#&gt;       id  time          V     A           L     M     Y     C lag1_A lag1_M
+#&gt;    &lt;int&gt; &lt;int&gt;      &lt;num&gt; &lt;int&gt;       &lt;num&gt; &lt;num&gt; &lt;int&gt; &lt;int&gt;  &lt;int&gt;  &lt;num&gt;
+#&gt; 1:     1     0 -0.9422279     1  0.10013047     0     0     0      0      0
+#&gt; 2:     1     1 -0.9422279     0 -0.05257470     0     0     0      1      0
+#&gt; 3:     1     2 -0.9422279     0  0.02384068     1     0     0      0      0
+#&gt; 4:     1     3 -0.9422279     0  0.14223027     0     0     0      0      1
+#&gt; 5:     1     4 -0.9422279     0  0.30567376     0     0     0      0      0
+#&gt; 6:     2     0  2.4237402     1  2.16300892     1     0     0      0      0
+#&gt; 7:     2     1  2.4237402     1  2.63056349     0     0     0      1      1
+#&gt; 8:     2     2  2.4237402     1  2.95539778     1     0     0      1      0
+#&gt;         lag1_L
+#&gt;          &lt;num&gt;
+#&gt; 1:  0.00000000
+#&gt; 2:  0.10013047
+#&gt; 3: -0.05257470
+#&gt; 4:  0.02384068
+#&gt; 5:  0.14223027
+#&gt; 6:  0.00000000
+#&gt; 7:  2.16300892
+#&gt; 8:  2.63056349</code></pre>
+<p><code>survivaldata</code> follows 3,000 subjects over five periods
+(<code>time</code> 0 to 4):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>id</code>, <code>time</code></td>
+<td>Subject and time index</td>
+</tr>
+<tr class="even">
+<td><code>V</code></td>
+<td>Baseline covariate</td>
+</tr>
+<tr class="odd">
+<td><code>A</code></td>
+<td>Binary exposure</td>
+</tr>
+<tr class="even">
+<td><code>L</code></td>
+<td>Continuous confounder</td>
+</tr>
+<tr class="odd">
+<td><code>M</code></td>
+<td>Binary mediator</td>
+</tr>
+<tr class="even">
+<td><code>Y</code></td>
+<td>Event indicator</td>
+</tr>
+<tr class="odd">
+<td><code>C</code></td>
+<td>Loss to follow-up</td>
+</tr>
+<tr class="even">
+<td><code>lag1_A</code>, <code>lag1_L</code>, <code>lag1_M</code></td>
+<td>Previous-period values</td>
+</tr>
+</tbody>
+</table>
+<p>Within each period the order is <strong>A → L → M → Y</strong> (see
+<code>?survivaldata</code>).</p>
+</div>
+<div id="single-mediator-interventional-effects" class="section level2">
+<h2>Single mediator: interventional effects</h2>
+<p>The models follow that order, with a censoring model for loss to
+follow-up (see <em>Censoring</em> below) and a hazard model that may
+include exposure-mediator interactions:</p>
+<pre class="r"><code>init_s &lt;- recodes(lag1_A = 0, lag1_L = 0, lag1_M = 0)
+in_s   &lt;- recodes(lag1_A = A, lag1_L = L, lag1_M = M)
+
+models_surv &lt;- list(
+  spec_model(A ~ V + lag1_A + lag1_L + time,
+             var_type = &quot;binary&quot;, mod_type = &quot;exposure&quot;),
+  spec_model(L ~ V + A + lag1_L + time,
+             var_type = &quot;normal&quot;, mod_type = &quot;covariate&quot;),
+  spec_model(M ~ V + A + L + lag1_M + time,
+             var_type = &quot;binary&quot;, mod_type = &quot;mediator&quot;),
+  spec_model(C ~ V + L + time,
+             var_type = &quot;binary&quot;, mod_type = &quot;censor&quot;),    # loss to follow-up
+  spec_model(Y ~ V + A + M + L + A:M + time,
+             var_type = &quot;binary&quot;, mod_type = &quot;survival&quot;)   # discrete-time hazard
+)</code></pre>
+<pre class="r"><code>fit_surv &lt;- mediation(
+  data           = dat,
+  id_var         = &quot;id&quot;,
+  time_var       = &quot;time&quot;,
+  base_vars      = &quot;V&quot;,
+  exposure       = &quot;A&quot;,
+  outcome        = &quot;Y&quot;,
+  models         = models_surv,
+  init_recode    = init_s,
+  in_recode      = in_s,
+  mediation_type = &quot;I&quot;,
+  mc_sample      = 20000,
+  R              = 1,      # set R &gt; 1 for bootstrap CIs (see below)
+  quiet          = TRUE,
+  seed           = 2026
+)</code></pre>
+<p><code>print(fit_surv)</code> shows everything below together, with a
+legend of the interventions, the analysis setup, and an observed
+(nonparametric) cumulative-incidence benchmark.</p>
+<div id="the-interventions" class="section level3">
+<h3>The interventions</h3>
+<pre class="r"><code>fit_surv$effect_size
+#&gt;    Intervention       Est
+#&gt;          &lt;char&gt;     &lt;num&gt;
+#&gt; 1:         nat0 0.4106340
+#&gt; 2:         nat1 0.7868999
+#&gt; 3:        Phi00 0.4177377
+#&gt; 4:        Phi10 0.5903442
+#&gt; 5:        Phi11 0.7823181</code></pre>
+<p>Each row is the simulated cumulative incidence under one
+intervention:</p>
+<ul>
+<li><strong><code>nat0</code> / <code>nat1</code></strong>: exposure
+fixed to the reference regime <span class="math inline">\(a^*\)</span> /
+the exposure regime <span class="math inline">\(a\)</span> (by default
+never / always exposed), mediator following its fitted model. Their
+contrast is the <strong>total effect</strong>.</li>
+<li><strong><code>Phi00</code> / <code>Phi11</code></strong>: exposure
+fixed to <span class="math inline">\(a^*\)</span> / <span class="math inline">\(a\)</span>, mediator drawn from the permuted pool
+of mediator trajectories simulated under that same regime.</li>
+<li><strong><code>Phi10</code></strong>: exposure fixed to <span class="math inline">\(a\)</span>, mediator drawn from the <span class="math inline">\(a^*\)</span> pool.</li>
+</ul>
+<p>The pools hold each simulated subject’s whole mediator trajectory;
+each subject is given the trajectory of a randomly permuted pool member
+(see <code>?mediation</code>).</p>
+</div>
+<div id="the-decomposition" class="section level3">
+<h3>The decomposition</h3>
+<pre class="r"><code>fit_surv$estimate
+#&gt;                      Effect          RD       RR
+#&gt;                      &lt;char&gt;       &lt;num&gt;    &lt;num&gt;
+#&gt; 1:          Indirect effect  0.19197390 1.325190
+#&gt; 2:            Direct effect  0.17260655 1.413194
+#&gt; 3:             Total effect  0.37626584 1.916305
+#&gt; 4: TE - (Direct + Indirect)  0.01168539       NA
+#&gt; 5:     Mediation Proportion 52.65611453       NA</code></pre>
+<ul>
+<li><strong>Indirect effect</strong> = <code>Phi11 − Phi10</code>: with
+exposure, the change in risk from shifting the mediator’s distribution
+from its unexposed to its exposed form.</li>
+<li><strong>Direct effect</strong> = <code>Phi10 − Phi00</code>: the
+effect of exposure with the mediator drawn from its unexposed
+distribution.</li>
+<li><strong>Total effect</strong> = <code>nat1 − nat0</code>: the
+ordinary g-formula total effect.</li>
+<li><strong>TE − (Direct + Indirect)</strong>: the direct and indirect
+effects sum to the interventional overall effect
+<code>Phi11 − Phi00</code>, not to the total effect; this row is the
+difference. It is absent under <code>&quot;N&quot;</code>.</li>
+<li><strong>Mediation Proportion</strong>: the indirect effect as a
+percentage of the interventional overall effect, the quantity Lin et
+al. (2017, Table 2) report. It is not a share of the total effect.</li>
+</ul>
+<p><code>RD</code> is the risk difference and <code>RR</code> the risk
+ratio (<code>NA</code> for the last two rows). With
+<code>R &gt; 1</code> both gain bootstrap standard errors and confidence
+limits.</p>
+</div>
+<div id="permutation-averaging-n_vw" class="section level3">
+<h3>Permutation averaging: <code>n_vw</code></h3>
+<p>Each pool-drawing intervention (<code>Phi00</code>,
+<code>Phi10</code>, <code>Phi11</code>) averages <code>n_vw</code>
+independent permutations of the pool (default 2, as in the SAS
+<code>mGFORMULA</code> macro). <code>n_vw = 1</code> is faster, with
+more Monte Carlo noise. It has no effect under <code>&quot;N&quot;</code>, which
+does not permute.</p>
+<pre class="r"><code>mediation(..., n_vw = 1)</code></pre>
+</div>
+<div id="other-exposure-regimes" class="section level3">
+<h3>Other exposure regimes</h3>
+<p>By default the effects compare always exposed with never exposed, the
+example Lin et al. (2017, Section 2.2) and Zheng &amp; van der Laan
+(2017, Section 2.2) give when defining the effects for arbitrary
+regimes. <code>exposure_regime</code> and <code>reference_regime</code>
+take any two static regimes as 0/1 vectors, one element per distinct
+time point (a scalar is recycled). Exposure at times 1 and 2 only,
+against never exposed:</p>
+<pre class="r"><code>fit_window &lt;- mediation(
+  data             = dat,
+  id_var           = &quot;id&quot;,
+  time_var         = &quot;time&quot;,
+  base_vars        = &quot;V&quot;,
+  exposure         = &quot;A&quot;,
+  outcome          = &quot;Y&quot;,
+  models           = models_surv,
+  init_recode      = init_s,
+  in_recode        = in_s,
+  mediation_type   = &quot;I&quot;,
+  exposure_regime  = c(0, 1, 1, 0, 0),   # exposed at t = 1 and 2 only
+  reference_regime = 0,                  # never exposed
+  mc_sample        = 20000,
+  R                = 1,
+  quiet            = TRUE,
+  seed             = 2026
+)
+fit_window$estimate
+#&gt;                      Effect           RD       RR
+#&gt;                      &lt;char&gt;        &lt;num&gt;    &lt;num&gt;
+#&gt; 1:          Indirect effect  0.111479530 1.226072
+#&gt; 2:            Direct effect  0.075377855 1.180443
+#&gt; 3:             Total effect  0.192451782 1.468670
+#&gt; 4: TE - (Direct + Indirect)  0.005594397       NA
+#&gt; 5:     Mediation Proportion 59.660221446       NA</code></pre>
+<p>The rows read as before, with <span class="math inline">\(a\)</span>
+now the windowed regime. Two points:</p>
+<ul>
+<li>The pools hold whole mediator trajectories, so the indirect effect
+includes the window’s effect on the mediator at <span class="math inline">\(t\)</span> = 3 and 4, after the window has
+closed.</li>
+<li>The zeros outside the window force the exposure to 0 there; they do
+not let it follow its fitted model. That would be a dynamic regime, a
+different estimand, and is not available.</li>
+</ul>
+<p>Which pair of regimes answers a given question is the analyst’s
+judgement; the package checks only that they are 0/1, of the right
+length, and different. <code>print()</code> also reports how many
+observed subjects follow each regime:</p>
+<pre class="r"><code>fit_window$data_summary$regime_support
+#&gt;   regime    values n_following prop_following n_complete
+#&gt; 1      a 0 1 1 0 0         489          0.163         23
+#&gt; 2     a* 0 0 0 0 0         528          0.176        162</code></pre>
+<p><code>n_following</code> counts subjects whose exposure matches the
+regime at every time they were observed; <code>n_complete</code> counts
+those among subjects observed at every time point. The estimation does
+not use these counts: the g-formula produces an estimate whether or not
+anyone followed the regime.</p>
+</div>
+</div>
+<div id="multiple-mediators-the-yamamuro-et-al.-2021-simulation" class="section level2">
+<h2>Multiple mediators: the Yamamuro et al. (2021) simulation</h2>
+<p>Under <code>&quot;I&quot;</code>, several mediators are analysed by listing
+their models in temporal order. <code>yamamurodata</code> was simulated
+from the data-generating process of Yamamuro et al. (2021): a treatment
+<code>A</code>, a confounder <code>L</code>, two sequential mediators
+<code>M1</code> and <code>M2</code>, and a survival outcome over three
+visits, ordered <strong>A → L → M1 → M2 → Y</strong>. Its true effects
+are given in <code>?yamamurodata</code>.</p>
+<pre class="r"><code>data(&quot;yamamurodata&quot;)
+yam &lt;- as.data.table(yamamurodata)
+head(yam, 6)
+#&gt;       id  time     V     A        L       M1       M2     Y lag1_A   lag1_L
+#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;    &lt;num&gt;    &lt;num&gt;    &lt;num&gt; &lt;int&gt;  &lt;int&gt;    &lt;num&gt;
+#&gt; 1:     1     0     0     0 22.99932 154.1412 6560.201     0      0  0.00000
+#&gt; 2:     1     1     0     0 22.72770 150.8244 6674.132     0      0 22.99932
+#&gt; 3:     1     2     0     1 23.66563 142.4219 6724.582     0      0 22.72770
+#&gt; 4:     2     0     1     0 24.95263 188.5737 6593.398     0      0  0.00000
+#&gt; 5:     2     1     1     1 24.49130 141.9657 6196.278     0      0 24.95263
+#&gt; 6:     2     2     1     1 24.17914 132.8109 5922.934     0      1 24.49130
+#&gt;     lag1_M1  lag1_M2   L0base  M10base  M20base
+#&gt;       &lt;num&gt;    &lt;num&gt;    &lt;num&gt;    &lt;num&gt;    &lt;num&gt;
+#&gt; 1:   0.0000    0.000 22.99932 154.1412 6560.201
+#&gt; 2: 154.1412 6560.201 22.99932 154.1412 6560.201
+#&gt; 3: 150.8244 6674.132 22.99932 154.1412 6560.201
+#&gt; 4:   0.0000    0.000 24.95263 188.5737 6593.398
+#&gt; 5: 188.5737 6593.398 24.95263 188.5737 6593.398
+#&gt; 6: 141.9657 6196.278 24.95263 188.5737 6593.398</code></pre>
+<p>Three details of the specification:</p>
+<ul>
+<li><strong>Visit indicators</strong> are written
+<code>I(as.integer(time == k))</code> rather than
+<code>factor(time)</code>: each simulated time step has a single
+<code>time</code> value, so a factor would lose its other levels.</li>
+<li><strong><code>subset = time &gt; 0</code></strong>: visit-0 values
+are baseline draws, so the time-varying models apply from visit 1. Visit
+0 is set from the baseline columns <code>L0base</code>,
+<code>M10base</code>, <code>M20base</code> in
+<code>init_recode</code>.</li>
+<li>The formulas include the quadratic and lag terms of the published
+correctly specified scenario.</li>
+</ul>
+<pre class="r"><code>models_yam &lt;- list(
+  spec_model(A ~ V + lag1_A + lag1_L + I(lag1_L^2) + lag1_M1 + lag1_M2 +
+               I(as.integer(time == 2)),
+             var_type = &quot;binary&quot;, mod_type = &quot;exposure&quot;, subset = time &gt; 0),
+  spec_model(L ~ V + A + lag1_L + I(lag1_L^2) + lag1_M1 + lag1_M2 +
+               I(as.integer(time == 2)),
+             var_type = &quot;normal&quot;, mod_type = &quot;covariate&quot;, subset = time &gt; 0),
+  spec_model(M1 ~ V + A + L + I(L^2) + lag1_L + I(lag1_L^2) + lag1_M1 + lag1_M2 +
+               I(as.integer(time == 2)),
+             var_type = &quot;normal&quot;, mod_type = &quot;mediator&quot;, subset = time &gt; 0),
+  spec_model(M2 ~ V + A + L + I(L^2) + lag1_L + I(lag1_L^2) + lag1_M1 + lag1_M2 +
+               I(as.integer(time == 2)),
+             var_type = &quot;normal&quot;, mod_type = &quot;mediator&quot;, subset = time &gt; 0),
+  spec_model(Y ~ V + A + L + I(L^2) + M1 + M2 + M1:M2 +
+               I(as.integer(time == 1)) + I(as.integer(time == 2)),
+             var_type = &quot;binary&quot;, mod_type = &quot;survival&quot;)
+)
+
+fit_yam &lt;- mediation(
+  data           = yam,
+  id_var         = &quot;id&quot;,
+  time_var       = &quot;time&quot;,
+  base_vars      = c(&quot;V&quot;, &quot;L0base&quot;, &quot;M10base&quot;, &quot;M20base&quot;),
+  exposure       = &quot;A&quot;,
+  outcome        = &quot;Y&quot;,
+  models         = models_yam,
+  init_recode    = recodes(L = L0base, M1 = M10base, M2 = M20base,
+                           lag1_A = 0, lag1_L = 0, lag1_M1 = 0, lag1_M2 = 0),
+  in_recode      = recodes(lag1_A = A, lag1_L = L, lag1_M1 = M1, lag1_M2 = M2),
+  mediation_type = &quot;I&quot;,
+  mc_sample      = 20000,
+  R              = 1,
+  quiet          = TRUE,
+  seed           = 2026
+)
+
+fit_yam$effect_size
+#&gt;    Intervention        Est
+#&gt;          &lt;char&gt;      &lt;num&gt;
+#&gt; 1:         nat0 0.11248807
+#&gt; 2:         nat1 0.03509880
+#&gt; 3:        Phi00 0.11446276
+#&gt; 4:        Phi10 0.06851088
+#&gt; 5:       Phi1_1 0.04526965
+#&gt; 6:        Phi11 0.03573016</code></pre>
+<p>With <span class="math inline">\(N\)</span> mediators there are <span class="math inline">\(4 + N\)</span> interventions: <code>Phi1_k</code>
+draws the first <span class="math inline">\(k\)</span> mediators from
+the exposed pool and the rest from the unexposed pool. The indirect
+effect through mediator <span class="math inline">\(k\)</span> is the
+<strong>sequential contrast</strong> <span class="math inline">\(\Phi_{1,k} - \Phi_{1,k-1}\)</span>, labelled
+<code>Indirect effect (&lt;name&gt;)</code>, and the direct effect plus
+all indirect effects equals <code>Phi11 − Phi00</code>. Because the
+decomposition is sequential, the order of the mediator models
+matters.</p>
+<p>Comparing with the true values (in percentage points):</p>
+<pre class="r"><code>truth &lt;- data.table(
+  Effect = c(&quot;Total effect&quot;, &quot;Direct effect&quot;, &quot;Indirect effect (M1)&quot;,
+             &quot;Indirect effect (M2)&quot;, &quot;TE - (Direct + Indirect)&quot;),
+  True   = c(-6.36, -3.20, -2.29, -0.97, 0.10)   # from ?yamamurodata
+)
+est &lt;- as.data.table(fit_yam$estimate)[, .(Effect, Estimate = RD * 100)]
+cmp &lt;- merge(truth, est, by = &quot;Effect&quot;, sort = FALSE)
+cmp[, Difference := Estimate - True]
+cmp
+#&gt;                      Effect  True   Estimate  Difference
+#&gt;                      &lt;char&gt; &lt;num&gt;      &lt;num&gt;       &lt;num&gt;
+#&gt; 1:             Total effect -6.36 -7.7389265 -1.37892647
+#&gt; 2:            Direct effect -3.20 -4.5951879 -1.39518787
+#&gt; 3:     Indirect effect (M1) -2.29 -2.3241236 -0.03412365
+#&gt; 4:     Indirect effect (M2) -0.97 -0.9539488  0.01605121
+#&gt; 5: TE - (Direct + Indirect)  0.10  0.1343338  0.03433385</code></pre>
+<p>The true values are large-sample values from the data-generating
+process. The estimate comes from one dataset of 10,000 subjects and one
+Monte Carlo run, so the differences combine sampling and Monte Carlo
+error, neither of which this single run quantifies; a bootstrap
+(<code>R &gt; 1</code>) does.</p>
+</div>
+<div id="censoring" class="section level2">
+<h2>Censoring</h2>
+<p>When follow-up can end before the event, add a censoring indicator
+with <code>mod_type = &quot;censor&quot;</code>. To illustrate censoring that
+depends on the confounder, we add extra loss to follow-up to
+<code>survivaldata</code>, ending each subject’s follow-up at the first
+censoring:</p>
+<pre class="r"><code>set.seed(11)
+dat_c &lt;- copy(dat)
+dat_c[, C := rbinom(.N, 1, plogis(-3.5 + 0.8 * L))]
+dat_c[, after_cens := cumsum(shift(C, fill = 0)), by = id]
+dat_c &lt;- dat_c[after_cens == 0][, after_cens := NULL]
+dat_c[C == 1, Y := 0L]   # censored before the event in that period</code></pre>
+<p>The censoring model goes after the variables it depends on and before
+the survival model:</p>
+<pre class="r"><code>models_cens &lt;- list(
+  spec_model(A ~ V + lag1_A + lag1_L + time,
+             var_type = &quot;binary&quot;, mod_type = &quot;exposure&quot;),
+  spec_model(L ~ V + A + lag1_L + time,
+             var_type = &quot;normal&quot;, mod_type = &quot;covariate&quot;),
+  spec_model(M ~ V + A + L + lag1_M + time,
+             var_type = &quot;binary&quot;, mod_type = &quot;mediator&quot;),
+  spec_model(C ~ V + A + L + time,
+             var_type = &quot;binary&quot;, mod_type = &quot;censor&quot;),     # censoring model
+  spec_model(Y ~ V + A + M + L + A:M + time,
+             var_type = &quot;binary&quot;, mod_type = &quot;survival&quot;)
+)
+
+fit_cens &lt;- mediation(
+  data           = dat_c,
+  id_var         = &quot;id&quot;,
+  time_var       = &quot;time&quot;,
+  base_vars      = &quot;V&quot;,
+  exposure       = &quot;A&quot;,
+  outcome        = &quot;Y&quot;,
+  models         = models_cens,
+  init_recode    = init_s,
+  in_recode      = in_s,
+  mediation_type = &quot;I&quot;,
+  mc_sample      = 20000,
+  R              = 1,
+  quiet          = TRUE,
+  seed           = 2026
+)
+
+fit_cens$estimate
+#&gt;                      Effect          RD       RR
+#&gt;                      &lt;char&gt;       &lt;num&gt;    &lt;num&gt;
+#&gt; 1:          Indirect effect  0.19200968 1.344445
+#&gt; 2:            Direct effect  0.16502821 1.420542
+#&gt; 3:             Total effect  0.37218202 1.974708
+#&gt; 4: TE - (Direct + Indirect)  0.01514413       NA
+#&gt; 5:     Mediation Proportion 53.77851536       NA</code></pre>
+<p>Under every intervention the censoring indicator is set to 0, so the
+reported risks are risks in the absence of censoring, as in the
+g-formula treatment of right-censoring (Robins 1986; Westreich et
+al. 2012). With the default <code>estimator = &quot;gcomp&quot;</code> the
+censoring model does not change these risks: the hazard model is fitted
+on the rows still at risk, which identifies them when censoring is
+independent of the event given the modelled history, an assumption the
+package cannot check. The censoring model is used by the targeted
+estimator (see below).</p>
+</div>
+<div id="absorbing-states-with-subset" class="section level2">
+<h2>Absorbing states with <code>subset</code></h2>
+<p><code>spec_model(subset = ...)</code> fits and simulates a model only
+on the rows that meet a condition. The classic use is an
+<strong>absorbing state</strong>, such as the GvHD exposure of Keil et
+al. (2014), which can switch on only once: its model is fitted among the
+not-yet-exposed, and <code>out_recode</code> carries the value
+forward.</p>
+<pre class="r"><code># the exposure can occur only while gvhdm1 == 0 ...
+spec_model(gvhd ~ all + cmv + male + age + ...,
+           var_type = &quot;binary&quot;, mod_type = &quot;exposure&quot;,
+           subset = gvhdm1 == 0)
+
+# ... and stays at 1 afterwards
+out_recode = recodes(gvhd = ifelse(gvhdm1 == 1, 1, gvhd))</code></pre>
+<p>Rows excluded by <code>subset</code> keep their current value. The
+full GvHD analysis (<code>?gvhd</code>) is in
+<code>vignette(&quot;causalMed-03-gformula&quot;)</code>.</p>
+</div>
+<div id="bootstrap-confidence-intervals" class="section level2">
+<h2>Bootstrap confidence intervals</h2>
+<p>Set <code>R &gt; 1</code> for subject-level bootstrap intervals,
+optionally with a parallel plan:</p>
+<pre class="r"><code>future::plan(future::multisession)
+
+fit_ci &lt;- mediation(
+  data           = dat,
+  id_var         = &quot;id&quot;,
+  time_var       = &quot;time&quot;,
+  base_vars      = &quot;V&quot;,
+  exposure       = &quot;A&quot;,
+  outcome        = &quot;Y&quot;,
+  models         = models_surv,
+  init_recode    = init_s,
+  in_recode      = in_s,
+  mediation_type = &quot;I&quot;,
+  mc_sample      = 20000,
+  R              = 500,
+  seed           = 2026
+)
+
+future::plan(future::sequential)
+
+fit_ci$estimate                  # with Sd, percentile and normal limits
+fit_ci$boot_estimates$effects    # the per-replicate estimates</code></pre>
+</div>
+<div id="natural-effects" class="section level2">
+<h2>Natural effects</h2>
+<p><code>mediation_type = &quot;N&quot;</code> gives the natural effects of Zheng
+&amp; van der Laan (2017), for survival outcomes too. Here the
+confounder <code>L</code> responds to the current exposure, so
+<code>mediation()</code> warns: the effects are still identified (their
+Lemma 1), but not as individual-level natural effects.</p>
+<pre class="r"><code>fit_nat &lt;- mediation(
+  data           = dat,
+  id_var         = &quot;id&quot;,
+  time_var       = &quot;time&quot;,
+  base_vars      = &quot;V&quot;,
+  exposure       = &quot;A&quot;,
+  outcome        = &quot;Y&quot;,
+  models         = models_surv,
+  init_recode    = init_s,
+  in_recode      = in_s,
+  mediation_type = &quot;N&quot;,
+  mc_sample      = 20000,
+  R              = 1,
+  quiet          = TRUE,
+  seed           = 2026
+)
+#&gt; Warning: mediation_type = &quot;N&quot; requested, and covariate model(s) for {L} include
+#&gt; the exposure &#39;A&#39; on the right-hand side, i.e. they are modelled as
+#&gt; exposure-affected. The reported effects are those of Zheng &amp; van der Laan
+#&gt; (2017), identified under sequential randomization and positivity (their Lemma
+#&gt; 1). Reading them as individual-level natural effects, contrasts of each
+#&gt; subject&#39;s own counterfactual mediator, additionally requires a cross-world
+#&gt; independence assumption that is not expected to hold if such a covariate also
+#&gt; confounds the mediator-outcome relationship (Avin, Shpitser &amp; Pearl 2005;
+#&gt; VanderWeele 2014; VanderWeele &amp; Tchetgen Tchetgen 2017, who propose the
+#&gt; randomized interventional analogues, available here as mediation_type = &quot;I&quot;).
+#&gt; This check reads the model formulas only and cannot verify the causal
+#&gt; structure.</code></pre>
+<p>The choice between <code>&quot;I&quot;</code> and <code>&quot;N&quot;</code> is
+substantive. Miles (2023) discusses what a non-zero interventional
+indirect effect does and does not establish.</p>
+<div id="targeted-estimation" class="section level3">
+<h3>Targeted estimation</h3>
+<p><code>estimator = &quot;tmle&quot;</code> replaces the simulation with the
+targeted minimum loss-based estimator of Zheng &amp; van der Laan (2017,
+Section 4.3), which also handles right-censored survival outcomes. It
+gives Wald intervals from the efficient influence curve, so
+<code>R</code> and <code>mc_sample</code> are ignored. It accepts only
+lag-style recodes and no <code>subset</code>, <code>out_recode</code> or
+custom models, raising an error otherwise; <code>?mediation</code> lists
+the requirements. Its targeted regressions are additive main-effects
+working models, so the multiple robustness Zheng &amp; van der Laan
+establish for correctly specified nuisance models is not claimed for
+it.</p>
+<p>Reusing the censored data and models from above:</p>
+<pre class="r"><code>fit_tmle_s &lt;- mediation(
+  data           = dat_c,
+  id_var         = &quot;id&quot;,
+  time_var       = &quot;time&quot;,
+  base_vars      = &quot;V&quot;,
+  exposure       = &quot;A&quot;,
+  outcome        = &quot;Y&quot;,
+  models         = models_cens,
+  init_recode    = init_s,
+  in_recode      = in_s,
+  mediation_type = &quot;N&quot;,
+  estimator      = &quot;tmle&quot;,
+  quiet          = TRUE,
+  seed           = 2026
+)
+#&gt; Warning: mediation_type = &quot;N&quot; requested, and covariate model(s) for {L} include
+#&gt; the exposure &#39;A&#39; on the right-hand side, i.e. they are modelled as
+#&gt; exposure-affected. The reported effects are those of Zheng &amp; van der Laan
+#&gt; (2017), identified under sequential randomization and positivity (their Lemma
+#&gt; 1). Reading them as individual-level natural effects, contrasts of each
+#&gt; subject&#39;s own counterfactual mediator, additionally requires a cross-world
+#&gt; independence assumption that is not expected to hold if such a covariate also
+#&gt; confounds the mediator-outcome relationship (Avin, Shpitser &amp; Pearl 2005;
+#&gt; VanderWeele 2014; VanderWeele &amp; Tchetgen Tchetgen 2017, who propose the
+#&gt; randomized interventional analogues, available here as mediation_type = &quot;I&quot;).
+#&gt; This check reads the model formulas only and cannot verify the causal
+#&gt; structure.
+
+fit_tmle_s$estimate
+#&gt;                  Effect         RD       RR         Sd     Sd_RR   norm_lcl
+#&gt;                  &lt;char&gt;      &lt;num&gt;    &lt;num&gt;      &lt;num&gt;     &lt;num&gt;      &lt;num&gt;
+#&gt; 1:      Indirect effect  0.2525482 1.475027 0.02484973 0.0697680  0.2038436
+#&gt; 2:        Direct effect  0.2174757 1.692214 0.03729178 0.1474051  0.1443851
+#&gt; 3:         Total effect  0.4700239 2.496061 0.02964941 0.1741515  0.4119121
+#&gt; 4: Mediation Proportion 53.7309294       NA 6.07150776        NA 41.8309929
+#&gt;      norm_ucl norm_lcl_RR norm_ucl_RR
+#&gt;         &lt;num&gt;       &lt;num&gt;       &lt;num&gt;
+#&gt; 1:  0.3012528    1.338285    1.611770
+#&gt; 2:  0.2905662    1.403305    1.981122
+#&gt; 3:  0.5281357    2.154731    2.837392
+#&gt; 4: 65.6308660          NA          NA</code></pre>
+<ul>
+<li>The TMLE changes the estimator, not the estimand, so the warning
+above still applies; <code>print()</code> repeats it and
+<code>fit$intermediate_confounders</code> names the covariates.</li>
+<li>Where few subjects follow a regime (e.g. never exposed at every
+time), the affected targeting steps are skipped with a warning and the
+estimate relies on the fitted models; inspect these warnings. In a
+replication of the heavily censored simulation of Zheng &amp; van der
+Laan (2017, Section 5), this implementation reproduced their value <span class="math inline">\(J^{1,0} \approx 0.912\)</span>, but the intervals
+for the never-treated functionals covered about 87% rather than 95% at n
+= 4000, while the treated functionals covered at the nominal rate.</li>
+</ul>
+<p>The subject-level influence-curve values are in
+<code>fit_tmle_s$tmle_diag$eic</code>, for custom contrasts or
+diagnostics.</p>
+</div>
+</div>
+<div id="references" class="section level2">
+<h2>References</h2>
+<ul>
+<li>Avin, C., Shpitser, I., &amp; Pearl, J. (2005). Identifiability of
+path-specific effects. <em>Proceedings of the 19th International Joint
+Conference on Artificial Intelligence</em>, 357–363.</li>
+<li>Keil, A. P., Edwards, J. K., Richardson, D. B., Naimi, A. I., &amp;
+Cole, S. R. (2014). The parametric g-formula for time-to-event data:
+intuition and a worked example. <em>Epidemiology</em>, 25(6),
+889–897.</li>
+<li>Lin, S.-H., Young, J. G., Logan, R., &amp; VanderWeele, T. J.
+(2017). Mediation analysis for a survival outcome with time-varying
+exposures, mediators, and confounders. <em>Statistics in Medicine</em>,
+36, 4153–4166.</li>
+<li>Miles, C. H. (2023). On the causal interpretation of randomised
+interventional indirect effects. <em>Journal of the Royal Statistical
+Society: Series B</em>, 85(4), 1154–1172.</li>
+<li>Robins, J. M. (1986). A new approach to causal inference in
+mortality studies with a sustained exposure period. <em>Mathematical
+Modelling</em>, 7(9–12), 1393–1512.</li>
+<li>VanderWeele, T. J., &amp; Tchetgen Tchetgen, E. J. (2017). Mediation
+analysis with time varying exposures and mediators. <em>Journal of the
+Royal Statistical Society: Series B</em>, 79(3), 917–938.</li>
+<li>Westreich, D., Cole, S. R., Young, J. G., et al. (2012). The
+parametric g-formula to estimate the effect of highly active
+antiretroviral therapy on incident AIDS or death. <em>Statistics in
+Medicine</em>, 31, 2000–2009.</li>
+<li>Yamamuro, S., Shinozaki, T., Iimuro, S., &amp; Matsuyama, Y. (2021).
+Mediational g-formula for time-varying treatment and repeated-measured
+multiple mediators. <em>Statistical Methods in Medical Research</em>,
+30(8), 1782–1799.</li>
+<li>Zheng, W., &amp; van der Laan, M. (2017). Longitudinal mediation
+analysis with time-varying mediators and exposures, with application to
+survival outcomes. <em>Journal of Causal Inference</em>, 5(2).</li>
+</ul>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
