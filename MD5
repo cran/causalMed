@@ -1,6 +1,6 @@
-2c96d2813a4e956c54ede1becead89a7 *DESCRIPTION
+1876abdb68cc6daa4c6954b89e5cd282 *DESCRIPTION
 9e2d1680289dc031446925b37556c47e *NAMESPACE
-0f2c65e2bc4115241a499f0955e8c504 *NEWS.md
+15e5957c96b95d35607d5ba70a613d64 *NEWS.md
 bf2f954059a6bd2cbceeecf0d68baf37 *R/bootstrap_helper.r
 eb711260d221089005cfadf6e477911a *R/check.R
 674d93d3adbe3b5d78ef1e2262ba08c1 *R/data.R
@@ -33,7 +33,7 @@ f727776dcec38b7ce9e2d82119b83d2b *inst/doc/causalMed-02-mediation.Rmd
 36f74abb11758380c81387bf6c26617c *inst/doc/causalMed-03-gformula.html
 3f55de5f8a69e71aa33d3a9db40e9f0f *inst/doc/causalMed-04-vs-gfoRmula.R
 579942da07d7582dd6003e5c903d88f6 *inst/doc/causalMed-04-vs-gfoRmula.Rmd
-b06313b6bc1fc607b47643ef1be897f9 *inst/doc/causalMed-04-vs-gfoRmula.html
+cbb38ab955b7145d617695a2759b68eb *inst/doc/causalMed-04-vs-gfoRmula.html
 f6027ee8e42aaaa9c54e482431cd617b *man/bootstrap_helper.Rd
 32273f4d892daf7f231b9e435a761675 *man/check_error.Rd
 2d8168644c3c100b079a987748bfe55d *man/check_intervention.Rd
@@ -69,9 +69,9 @@ f90110e44536d1cdb6f86c3a6660ca56 *tests/testthat/test-closed-form.R
 d15f04d0221923eea91dd6d8851b4544 *tests/testthat/test-gformula.R
 6e238872385c1c137a148e23e85548f7 *tests/testthat/test-input-checks.R
 b4f709370a439bcb41be8dee29487908 *tests/testthat/test-mediation.R
-00190eb5bd8256dfdc3633f5398ff567 *tests/testthat/test-natural-history.R
+b1e0d212f4c6bcb37c0d72c714aaf49a *tests/testthat/test-natural-history.R
 21d8bc2c331ad6a31aabdf4f334f77d0 *tests/testthat/test-regime.R
-a556e604dd30d752aaeb85fc48e842a2 *tests/testthat/test-regressions.R
+5a380dcb8250d4b32c26716692fe71ff *tests/testthat/test-regressions.R
 6ae9feae4c7612bed4fdedc55f8e9678 *tests/testthat/test-seed.R
 bc43896c938aef5e189e4c6081415141 *tests/testthat/test-tmle.R
 6cf6a636436a0dd4b2a2f4af4739648e *vignettes/causalMed-01-overview.Rmd
